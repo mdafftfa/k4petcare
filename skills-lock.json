@@ -1,5 +1,12 @@
 {
   "skills": {
+    "bug-bounty": {
+      "commit": "82f4512ec432765297c36e6b3ef7dc3fe5a58be2",
+      "computedHash": "4eea2b5efc0534256c81db34c9bc5d21666730c751325eeec999ac003f16bc57",
+      "skillPath": "SKILL.md",
+      "source": "awarexone/Agentic-Bug-Hunter",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
