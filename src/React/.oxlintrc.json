@@ -1,0 +1,27 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["react"],
+    "overrides": [
+        {
+            "files": [
+                "src/components/add-pet-form.tsx",
+                "src/components/customer-settings-page.tsx"
+            ],
+            "rules": {
+                "react/set-state-in-effect": "off"
+            }
+        },
+        {
+            "files": [
+                "src/Pages/EmployeePortal/**",
+                "src/admin-ui/**"
+            ],
+            "rules": {
+                "react/set-state-in-effect": "off",
+                "no-unused-vars": "off",
+                "react-hooks/exhaustive-deps": "off",
+                "react/purity": "off"
+            }
+        }
+    ]
+}

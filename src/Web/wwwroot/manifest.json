@@ -1,0 +1,42 @@
+{
+  "name": "K4PetCare - Klinik Hewan & Grooming Medis",
+  "short_name": "K4PetCare",
+  "description": "Klinik hewan profesional dengan layanan medis komprehensif, grooming medis, rawat inap, dan pet hotel di Puri Asri 1 Kaliombo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0D9488",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["medical", "pets", "health"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Booking Dokter",
+      "short_name": "Booking",
+      "description": "Booking kunjungan dokter hewan",
+      "url": "/#booking",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Lokasi Klinik",
+      "short_name": "Lokasi",
+      "description": "Lokasi dan jam operasional K4PetCare",
+      "url": "/#location",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+@using InertiaCore
+@using InertiaCore.Utils
+@{
+    var isEmployeePortal = Context.Request.Path.StartsWithSegments("/employee-portal");
+    var htmlClass = isEmployeePortal
+        ? "h-full antialiased font-sans employee-portal-theme"
+        : "h-full antialiased font-sans";
+}
+
+<!DOCTYPE html>
+<html lang="id" class="@htmlClass">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <title>K4PETCARE | Clinic Operations &amp; Pet Portal</title>
+    <meta name="description"
+          content="Platform terpadu K4PETCARE untuk reservasi layanan, pemantauan kesehatan hewan, produk perawatan, dan operasional klinik." />
+    <meta name="keywords"
+          content="klinik hewan kota kediri, klinik hewan kediri, dokter hewan kediri, k4petcare, kaki empat pet care, grooming kucing kediri, pet hotel kediri, steril kucing kediri, pet shop kediri, rawat inap hewan kediri, klinik kucing kediri, klinik anjing kediri" />
+    <meta name="author" content="K4PetCare Kediri Medical Team" />
+    <meta name="theme-color" content="#10B981" />
+    <meta name="robots" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://k4petcare.vercel.app/" />
+
+    <meta property="og:title" content="Klinik Hewan Kediri - K4PetCare Perawatan Medis &amp; Salon Anabul" />
+    <meta property="og:description"
+          content="Layanan dokter hewan berizin, grooming medis higienis bebas kutu, &amp; pet hotel ber-AC di Puri Asri 1 Kaliombo Kota Kediri." />
+    <meta property="og:url" content="https://k4petcare.vercel.app/" />
+    <meta property="og:site_name" content="K4PetCare Kediri" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="K4PetCare Klinik Hewan Kediri" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Klinik Hewan Kediri - K4PetCare Kota Kediri" />
+    <meta name="twitter:description" content="Dokter hewan berizin, grooming medis, &amp; pet hotel terpercaya di Kediri." />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <meta name="google-site-verification" content="your-google-verification-code" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="K4PetCare" />
+
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/icon-192x192.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@graph": [
+        {
+          "@@type": ["VeterinaryCare", "LocalBusiness", "MedicalClinic"],
+          "@@id": "https://k4petcare.vercel.app/#organization",
+          "name": "K4PetCare Kediri - Klinik & Dokter Hewan Kota Kediri",
+          "alternateName": ["Kaki Empat Pet Care Kediri", "Klinik Hewan Kediri K4PetCare"],
+          "url": "https://k4petcare.vercel.app/",
+          "telephone": "+6281553935555",
+          "priceRange": "$$",
+          "description": "K4PetCare Kota Kediri menyediakan praktek dokter hewan berizin, vaksinasi kucing & anjing, operasi bedah steril, rawat inap, salon grooming kutu/jamur, pet hotel, dan apotek hewan.",
+          "address": {
+            "@@type": "PostalAddress",
+            "streetAddress": "Perumahan Puri Asri 1 Blok B 3-6, Kaliombo",
+            "addressLocality": "Kota Kediri",
+            "addressRegion": "Jawa Timur",
+            "postalCode": "64126",
+            "addressCountry": "ID"
+          },
+          "geo": {
+            "@@type": "GeoCoordinates",
+            "latitude": -7.8288,
+            "longitude": 112.0119
+          },
+          "openingHoursSpecification": [
+            {
+              "@@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+              "opens": "08:00",
+              "closes": "20:00"
+            }
+          ],
+          "sameAs": ["https://instagram.com/k4petcare", "https://wa.me/6281553935555"],
+          "aggregateRating": {
+            "@@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "reviewCount": "385",
+            "bestRating": "5"
+          }
+        }
+      ]
+    }
+    </script>
+
+    @await Inertia.Head(Model)
+</head>
+
+<body class="min-h-full flex flex-col bg-white text-slate-900 font-sans">
+    @Vite.ReactRefresh()
+    @await Inertia.Html(Model)
+    @Vite.Input("src/App.tsx")
+</body>
+
+</html>

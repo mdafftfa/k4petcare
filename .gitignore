@@ -1,0 +1,28 @@
+# Node / Vite
+node_modules/
+.next/
+.vite/
+dist/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# Generated frontend build output served by ASP.NET
+src/Web/wwwroot/build/
+src/Web/wwwroot/hot
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Legacy Next.js apps (already ported into src/React)
+k4petcare-client/
+k4petcare-admin/
