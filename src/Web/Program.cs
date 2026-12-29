@@ -1,11 +1,17 @@
 using InertiaCore.Extensions;
+using K4PetCare.Application;
+using K4PetCare.Infrastructure;
+using K4PetCare.Web.Configuration;
 using K4petcare.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddEnvFile(builder.Environment.ContentRootPath);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews()
     .AddSessionStateTempDataProvider();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddSession(options =>
 {

@@ -7,10 +7,31 @@
       "source": "awarexone/Agentic-Bug-Hunter",
       "sourceType": "github"
     },
+    "docx": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "20881307726dc87b9a1b0b2f9770ae869c2753081faedb5f89249d89a94e30a2",
+      "skillPath": "skills/docx/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "drawio": {
+      "commit": "2aa612ef9d5b65179eeebe7ab33f97f39d2315b4",
+      "computedHash": "92323e57c9743558af1eb90d121cf82fac7f61bd8ce41b9b9fb8002c6f472303",
+      "skillPath": "skills/drawio/SKILL.md",
+      "source": "bahayonghang/drawio-skills",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "pptx": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "e3c37c284de3a271a7e135d0cea5ead7cfaf002b83719d72e958963ccc5dd52f",
+      "skillPath": "skills/pptx/SKILL.md",
       "source": "anthropics/skills",
       "sourceType": "github"
     }
