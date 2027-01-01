@@ -50,7 +50,7 @@ import {
     type InventoryProduct,
 } from './inventory-data';
 
-const INVENTORY_PATH = '/employee-portal/superadmin/inventory';
+const INVENTORY_PATH = '/employee-portal/admin/inventory';
 const INPUT_CLASSES =
     'h-10 rounded-lg border-slate-200 bg-white text-sm placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20';
 

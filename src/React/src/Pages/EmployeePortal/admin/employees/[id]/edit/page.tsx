@@ -34,13 +34,13 @@ import {
     type EmployeeRole,
 } from '../../employee-data';
 
-const EMPLOYEE_PATH = '/employee-portal/superadmin/employees';
+const EMPLOYEE_PATH = '/employee-portal/admin/employees';
 const INPUT_CLASSES =
     'h-10 rounded-lg border-slate-200 bg-white text-sm placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20';
 const SELECT_CLASSES =
     'h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-700 outline-none hover:border-slate-400 focus-visible:border-emerald-500 focus-visible:ring-3 focus-visible:ring-emerald-500/20';
 const ROLE_LABELS: Record<EmployeeRole, string> = {
-    superadmin: 'Super Admin',
+    admin: 'Admin',
     cashier: 'Kasir',
     doctor: 'Dokter',
     groomer: 'Groomer',
@@ -333,15 +333,15 @@ function EditEmployeeForm({ id }: { id: string }) {
                                             className={SELECT_CLASSES}
                                         >
                                             {ROLE_ORDER.filter(
-                                                (role) => role !== 'superadmin',
+                                                (role) => role !== 'admin',
                                             ).map((role) => (
                                                 <option key={role} value={role}>
                                                     {ROLE_LABELS[role]}
                                                 </option>
                                             ))}
-                                            {draft.role === 'superadmin' ? (
-                                                <option value="superadmin">
-                                                    Super Admin
+                                            {draft.role === 'admin' ? (
+                                                <option value="admin">
+                                                    Admin
                                                 </option>
                                             ) : null}
                                         </select>

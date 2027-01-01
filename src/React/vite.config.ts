@@ -7,6 +7,7 @@ import path from 'path';
 
 export default defineConfig({
     root: import.meta.dirname,
+    envDir: path.resolve(import.meta.dirname, '../..'),
     server: {
         host: 'localhost',
         port: 5173,

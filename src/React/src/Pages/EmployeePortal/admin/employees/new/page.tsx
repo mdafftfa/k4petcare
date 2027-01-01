@@ -29,11 +29,11 @@ import {
     type EmployeeRole,
 } from '../employee-data';
 
-const EMPLOYEE_PATH = '/employee-portal/superadmin/employees';
+const EMPLOYEE_PATH = '/employee-portal/admin/employees';
 const INPUT_CLASSES =
     'h-10 rounded-lg border-slate-200 bg-white text-sm placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20';
 const ROLE_LABELS: Record<EmployeeRole, string> = {
-    superadmin: 'Super Admin',
+    admin: 'Admin',
     cashier: 'Kasir',
     doctor: 'Dokter',
     groomer: 'Groomer',

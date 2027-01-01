@@ -1,3 +1,4 @@
+import { useForm, usePage } from '@inertiajs/react';
 import { AuthLayout } from '@/Layouts/AuthLayout';
 
 import { Button } from '@/components/ui/button';
@@ -5,52 +6,59 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from '@/lib/link';
-import {
-    ArrowLeft,
-    Eye,
-    EyeOff,
-    KeyRound,
-    LockKeyhole,
-    Mail,
-} from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, LockKeyhole, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 function ForgotPasswordContent() {
-    const [message, setMessage] = useState<string | null>(null);
-    const [email, setEmail] = useState('');
+    const page = usePage<{ flash?: { success?: string; error?: string } }>();
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmation, setShowConfirmation] = useState(false);
 
-    function handleRequestCode() {
-        if (!email.trim()) {
-            setMessage('Masukkan email akun terlebih dahulu.');
-            return;
-        }
+    const requestForm = useForm<{ email: string }>({ email: '' });
+    const resetForm = useForm<{
+        email: string;
+        code: string;
+        password: string;
+        confirmPassword: string;
+    }>({
+        email: '',
+        code: '',
+        password: '',
+        confirmPassword: '',
+    });
 
-        setMessage(
-            'Tampilan simulasi. Kode verifikasi belum dikirim ke email.',
-        );
+    const email = requestForm.data.email;
+    const setEmail = (value: string) => {
+        requestForm.setData('email', value);
+        requestForm.clearErrors('email');
+        resetForm.setData('email', value);
+        resetForm.clearErrors('email');
+    };
+
+    function handleRequestCode() {
+        requestForm.post('/forgot-password/request-code', {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                resetForm.setData('email', requestForm.data.email);
+            },
+        });
     }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        setMessage(null);
-
-        const formData = new FormData(event.currentTarget);
-        if (
-            formData.get('new-password') !==
-            formData.get('confirm-new-password')
-        ) {
-            setMessage(
-                'Konfirmasi password belum sama. Periksa kembali kedua kolom.',
-            );
-            return;
-        }
-
-        setMessage(
-            'Tampilan simulasi. Verifikasi dan perubahan password belum tersambung.',
-        );
+        resetForm.transform((data) => ({
+            ...data,
+            email: requestForm.data.email,
+        }));
+        resetForm.post('/forgot-password/reset', {
+            preserveScroll: true,
+        });
     }
+
+    const feedbackMessage =
+        page.props.flash?.success ?? page.props.flash?.error ?? null;
+    const feedbackTone = page.props.flash?.success ? 'success' : 'error';
 
     return (
         <Card className="w-full max-w-2xl gap-0 rounded-xl border border-slate-200 bg-white p-6 shadow-md ring-0 sm:p-8">
@@ -102,6 +110,7 @@ function ForgotPasswordContent() {
                                 </div>
                                 <Button
                                     className="h-12 w-full shrink-0 rounded-xl border border-emerald-700 bg-transparent px-5 text-sm font-bold text-emerald-800 hover:bg-transparent hover:text-emerald-900 focus-visible:ring-emerald-700 sm:w-auto"
+                                    disabled={requestForm.processing}
                                     onClick={handleRequestCode}
                                     type="button"
                                     variant="outline"
@@ -110,9 +119,19 @@ function ForgotPasswordContent() {
                                         className="size-4"
                                         aria-hidden="true"
                                     />
-                                    Kirim kode
+                                    {requestForm.processing
+                                        ? 'Mengirim...'
+                                        : 'Kirim kode'}
                                 </Button>
                             </div>
+                            {requestForm.errors.email ? (
+                                <p
+                                    role="alert"
+                                    className="text-xs font-medium text-red-700"
+                                >
+                                    {requestForm.errors.email}
+                                </p>
+                            ) : null}
                         </div>
 
                         <div className="space-y-2 sm:col-span-2">
@@ -129,10 +148,25 @@ function ForgotPasswordContent() {
                                 inputMode="numeric"
                                 maxLength={6}
                                 name="verification-code"
+                                onChange={(event) =>
+                                    resetForm.setData(
+                                        'code',
+                                        event.target.value,
+                                    )
+                                }
                                 pattern="[0-9]{6}"
                                 placeholder="Masukkan 6 digit kode"
                                 required
+                                value={resetForm.data.code}
                             />
+                            {resetForm.errors.code ? (
+                                <p
+                                    role="alert"
+                                    className="text-xs font-medium text-red-700"
+                                >
+                                    {resetForm.errors.code}
+                                </p>
+                            ) : null}
                         </div>
 
                         <div className="space-y-2">
@@ -153,9 +187,16 @@ function ForgotPasswordContent() {
                                     id="new-password"
                                     minLength={8}
                                     name="new-password"
+                                    onChange={(event) =>
+                                        resetForm.setData(
+                                            'password',
+                                            event.target.value,
+                                        )
+                                    }
                                     placeholder="Minimal 8 karakter"
                                     required
                                     type={showPassword ? 'text' : 'password'}
+                                    value={resetForm.data.password}
                                 />
                                 <button
                                     aria-label={
@@ -183,6 +224,14 @@ function ForgotPasswordContent() {
                                     )}
                                 </button>
                             </div>
+                            {resetForm.errors.password ? (
+                                <p
+                                    role="alert"
+                                    className="text-xs font-medium text-red-700"
+                                >
+                                    {resetForm.errors.password}
+                                </p>
+                            ) : null}
                         </div>
 
                         <div className="space-y-2">
@@ -203,11 +252,18 @@ function ForgotPasswordContent() {
                                     id="confirm-new-password"
                                     minLength={8}
                                     name="confirm-new-password"
+                                    onChange={(event) =>
+                                        resetForm.setData(
+                                            'confirmPassword',
+                                            event.target.value,
+                                        )
+                                    }
                                     placeholder="Masukkan kembali password"
                                     required
                                     type={
                                         showConfirmation ? 'text' : 'password'
                                     }
+                                    value={resetForm.data.confirmPassword}
                                 />
                                 <button
                                     aria-label={
@@ -237,24 +293,48 @@ function ForgotPasswordContent() {
                                     )}
                                 </button>
                             </div>
+                            {resetForm.errors.confirmPassword ? (
+                                <p
+                                    role="alert"
+                                    className="text-xs font-medium text-red-700"
+                                >
+                                    {resetForm.errors.confirmPassword}
+                                </p>
+                            ) : null}
                         </div>
                     </div>
 
-                    {message && (
+                    {feedbackMessage ? (
                         <p
                             aria-live="polite"
-                            className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-5 text-amber-950"
+                            className={
+                                feedbackTone === 'success'
+                                    ? 'rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm leading-5 text-emerald-900'
+                                    : 'rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-5 text-amber-950'
+                            }
                             role="status"
                         >
-                            {message}
+                            {feedbackMessage}
                         </p>
-                    )}
+                    ) : null}
+
+                    {resetForm.errors.email ? (
+                        <p
+                            role="alert"
+                            className="text-xs font-medium text-red-700"
+                        >
+                            {resetForm.errors.email}
+                        </p>
+                    ) : null}
 
                     <Button
                         className="h-12 w-full rounded-xl bg-[#10B981] text-sm font-bold text-white hover:bg-emerald-700 focus-visible:ring-emerald-700"
+                        disabled={resetForm.processing}
                         type="submit"
                     >
-                        Terapkan Password Baru
+                        {resetForm.processing
+                            ? 'Memproses...'
+                            : 'Terapkan Password Baru'}
                     </Button>
                 </form>
 

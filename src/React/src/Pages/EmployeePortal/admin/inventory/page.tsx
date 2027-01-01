@@ -592,7 +592,7 @@ export default function PetshopInventoryTable() {
                                 </div>
 
                                 <Link
-                                    href="/employee-portal/superadmin/inventory/new"
+                                    href="/employee-portal/admin/inventory/new"
                                     className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#10B981] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:outline-none sm:w-auto"
                                 >
                                     <PackagePlus
@@ -823,7 +823,7 @@ export default function PetshopInventoryTable() {
                                                                 <DropdownMenuItem
                                                                     render={
                                                                         <Link
-                                                                            href={`/employee-portal/superadmin/inventory/${encodeURIComponent(product.sku)}/edit`}
+                                                                            href={`/employee-portal/admin/inventory/${encodeURIComponent(product.sku)}/edit`}
                                                                         />
                                                                     }
                                                                 >

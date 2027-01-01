@@ -35,14 +35,14 @@ import {
 } from '@/admin-ui/select';
 import { cn } from '@/lib/utils';
 
-export type EmployeeRole = 'superadmin' | 'cashier' | 'doctor' | 'groomer';
+export type EmployeeRole = 'admin' | 'cashier' | 'doctor' | 'groomer';
 export type EmployeeShift = 'pagi' | 'sore' | 'oncall';
 export type EmployeeModalMode = 'create' | 'edit';
 
 export type EmployeeFormValues = {
     /** Nama lengkap pegawai. */
     name: string;
-    /** ID pegawai (K4-SA-014) atau email login (nama@k4petcare.id). */
+    /** ID pegawai (K4-AD-014) atau email login (nama@k4petcare.id). */
     identifier: string;
     /** Nomor WhatsApp aktif, boleh memakai spasi/tanda hubung. */
     whatsapp: string;
@@ -53,7 +53,7 @@ export type EmployeeFormValues = {
 };
 
 export type EmployeeModalRecord = {
-    /** ID pegawai, contoh: K4-SA-014. */
+    /** ID pegawai, contoh: K4-AD-014. */
     id: string;
     name: string;
     identifier: string;
@@ -86,7 +86,7 @@ type ToastState = {
 type Option<T extends string> = { value: T; label: string };
 
 const ROLE_OPTIONS: ReadonlyArray<Option<EmployeeRole>> = [
-    { value: 'superadmin', label: 'Super Admin' },
+    { value: 'admin', label: 'Admin' },
     { value: 'cashier', label: 'Kasir' },
     { value: 'doctor', label: 'Dokter' },
     { value: 'groomer', label: 'Groomer' },
@@ -99,7 +99,7 @@ const SHIFT_OPTIONS: ReadonlyArray<Option<EmployeeShift>> = [
 ];
 
 const ROLE_LABELS: Record<EmployeeRole, string> = {
-    superadmin: 'Super Admin',
+    admin: 'Admin',
     cashier: 'Kasir',
     doctor: 'Dokter',
     groomer: 'Groomer',
@@ -122,7 +122,7 @@ const EMPTY_VALUES: EmployeeFormValues = {
     name: '',
     identifier: '',
     whatsapp: '',
-    role: 'superadmin',
+    role: 'admin',
     shift: 'pagi',
     password: '',
 };
@@ -463,7 +463,7 @@ export function EmployeeModal({
                             id="employee-modal-identifier"
                             label="ID / Email Pegawai"
                             required
-                            hint="Boleh ID pegawai (K4-SA-014) atau email kantor."
+                            hint="Boleh ID pegawai (K4-AD-014) atau email kantor."
                             error={errors.identifier}
                         >
                             <Input
@@ -479,7 +479,7 @@ export function EmployeeModal({
                                         event.target.value,
                                     )
                                 }
-                                placeholder="K4-SA-014 atau nama@k4petcare.id"
+                                placeholder="K4-AD-014 atau nama@k4petcare.id"
                                 autoComplete="off"
                                 autoCapitalize="none"
                                 spellCheck={false}

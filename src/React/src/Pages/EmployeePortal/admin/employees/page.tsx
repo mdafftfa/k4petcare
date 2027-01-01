@@ -72,8 +72,8 @@ type RoleMeta = {
 };
 
 const ROLE_META: Record<EmployeeRole, RoleMeta> = {
-    superadmin: {
-        label: 'Super Admin',
+    admin: {
+        label: 'Admin',
         prefix: 'SA',
         icon: Users,
         badge: 'border-sky-200 bg-sky-50 text-sky-700',
@@ -382,7 +382,7 @@ export default function EmployeeManagement() {
                                 type="button"
                                 nativeButton={false}
                                 render={
-                                    <Link href="/employee-portal/superadmin/employees/new" />
+                                    <Link href="/employee-portal/admin/employees/new" />
                                 }
                                 className="h-10 shrink-0 gap-2 rounded-lg bg-[#10B981] px-4 text-sm font-semibold text-white shadow-sm shadow-emerald-500/30 transition-colors hover:bg-emerald-600"
                             >
@@ -715,7 +715,7 @@ export default function EmployeeManagement() {
                                                                 <DropdownMenuItem
                                                                     render={
                                                                         <Link
-                                                                            href={`/employee-portal/superadmin/employees/${encodeURIComponent(employee.id)}/edit`}
+                                                                            href={`/employee-portal/admin/employees/${encodeURIComponent(employee.id)}/edit`}
                                                                         />
                                                                     }
                                                                 >

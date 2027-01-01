@@ -1,3 +1,4 @@
+import { useForm, usePage } from '@inertiajs/react';
 import { usePathname } from '@/lib/navigation';
 import {
     AlertCircle,
@@ -14,13 +15,7 @@ import {
     ShieldCheck,
     UserRound,
 } from 'lucide-react';
-import {
-    useEffect,
-    useRef,
-    useState,
-    type ChangeEvent,
-    type FormEvent,
-} from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 
 import {
     EMPLOYEE_ROLE_LABELS,
@@ -40,16 +35,14 @@ import {
 } from '@/admin-ui/card';
 import { Input } from '@/admin-ui/input';
 import { MOCK_EMPLOYEES } from '@/lib/admin-mock-data';
-import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
-const PROFILE_STORAGE_KEY = 'k4petcare.employee.profile';
-const PROFILE_UPDATED_EVENT = 'k4petcare:employee-profile-updated';
 const ACCEPTED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 const WEEKDAY_NAMES = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 type EmployeeProfileForm = {
+    role?: string;
     name: string;
     email: string;
     phone: string;
@@ -58,18 +51,31 @@ type EmployeeProfileForm = {
     avatarUrl: string;
 };
 
+type ProfileFormData = {
+    name: string;
+    email: string;
+    phone: string;
+    avatar: File | null;
+};
+
+type PasswordFormData = {
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+};
+
 type Feedback = { tone: 'success' | 'error'; message: string };
 type ShiftName = 'Pagi' | 'Sore' | 'Libur';
 
 const ROLE_JOB_TITLES: Record<EmployeeRole, string> = {
-    superadmin: 'Super Admin',
+    admin: 'Admin',
     cashier: 'Kasir',
     doctor: 'Dokter Hewan',
     groomer: 'Groomer',
 };
 
 const ROLE_BADGE_CLASSES: Record<EmployeeRole, string> = {
-    superadmin: 'border-sky-200 bg-sky-50 text-sky-700',
+    admin: 'border-sky-200 bg-sky-50 text-sky-700',
     cashier: 'border-amber-200 bg-amber-50 text-amber-700',
     doctor: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     groomer: 'border-violet-200 bg-violet-50 text-violet-700',
@@ -84,6 +90,7 @@ const SHIFT_STYLES: Record<ShiftName, string> = {
 function getDefaultProfile(role: EmployeeRole): EmployeeProfileForm {
     const employee = MOCK_EMPLOYEES.find((item) => item.role === role);
     return {
+        role,
         name: employee?.name ?? '',
         email: employee?.email ?? '',
         phone: employee?.phone ?? '',
@@ -91,41 +98,6 @@ function getDefaultProfile(role: EmployeeRole): EmployeeProfileForm {
         jobTitle: ROLE_JOB_TITLES[role],
         avatarUrl: '',
     };
-}
-
-function readProfile(role: EmployeeRole): EmployeeProfileForm {
-    const profile = getDefaultProfile(role);
-    try {
-        const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (!raw) return profile;
-
-        const parsed: unknown = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return profile;
-        const stored = parsed as Record<string, unknown>;
-        if (stored.role !== role) return profile;
-
-        return {
-            ...profile,
-            ...(typeof stored.name === 'string' ? { name: stored.name } : {}),
-            ...(typeof stored.email === 'string'
-                ? { email: stored.email }
-                : {}),
-            ...(typeof stored.phone === 'string'
-                ? { phone: stored.phone }
-                : {}),
-            ...(typeof stored.employeeId === 'string'
-                ? { employeeId: stored.employeeId }
-                : {}),
-            ...(typeof stored.jobTitle === 'string'
-                ? { jobTitle: stored.jobTitle }
-                : {}),
-            ...(typeof stored.avatarUrl === 'string'
-                ? { avatarUrl: stored.avatarUrl }
-                : {}),
-        };
-    } catch {
-        return profile;
-    }
 }
 
 function getInitials(name: string) {
@@ -141,7 +113,7 @@ function getInitials(name: string) {
 
 function getWeeklyShifts(role: EmployeeRole): ShiftName[] {
     const patterns: Record<EmployeeRole, ShiftName[]> = {
-        superadmin: ['Pagi', 'Pagi', 'Pagi', 'Pagi', 'Sore', 'Sore', 'Libur'],
+        admin: ['Pagi', 'Pagi', 'Pagi', 'Pagi', 'Sore', 'Sore', 'Libur'],
         cashier: ['Pagi', 'Pagi', 'Sore', 'Sore', 'Sore', 'Pagi', 'Libur'],
         doctor: ['Pagi', 'Pagi', 'Sore', 'Pagi', 'Sore', 'Pagi', 'Libur'],
         groomer: ['Sore', 'Pagi', 'Pagi', 'Sore', 'Pagi', 'Sore', 'Libur'],
@@ -149,70 +121,58 @@ function getWeeklyShifts(role: EmployeeRole): ShiftName[] {
     return patterns[role];
 }
 
-async function uploadAvatar(file: File) {
-    const ticket = await apiClient.post<unknown>('/api/uploads/r2', {
-        fileName: file.name,
-        contentType: file.type,
-        folder: 'employee-avatars',
-    });
-
-    if (
-        !ticket ||
-        typeof ticket !== 'object' ||
-        !('uploadUrl' in ticket) ||
-        typeof ticket.uploadUrl !== 'string' ||
-        !('publicUrl' in ticket) ||
-        typeof ticket.publicUrl !== 'string'
-    ) {
-        throw new Error('Respons URL unggah avatar dari server tidak valid.');
-    }
-
-    const uploadUrl = new URL(ticket.uploadUrl);
-    const publicUrl = new URL(ticket.publicUrl);
-    if (
-        !['https:', 'http:'].includes(uploadUrl.protocol) ||
-        !['https:', 'http:'].includes(publicUrl.protocol)
-    ) {
-        throw new Error('Server memberikan URL avatar yang tidak valid.');
-    }
-
-    const response = await fetch(uploadUrl.toString(), {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
-    });
-    if (!response.ok) {
-        throw new Error(`Unggah avatar gagal (HTTP ${response.status}).`);
-    }
-
-    return publicUrl.toString();
+function FieldError({ message }: { message?: string }) {
+    if (!message) return null;
+    return (
+        <p role="alert" className="text-[11px] font-medium text-red-700">
+            {message}
+        </p>
+    );
 }
 
 export function EmployeeProfileSettings() {
     const pathname = usePathname();
     const role = getEmployeeRoleFromPathname(pathname);
-    const [profile, setProfile] = useState(() => getDefaultProfile(role));
-    const [avatarFile, setAvatarFile] = useState<File | null>(null);
-    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-    const [profileFeedback, setProfileFeedback] = useState<Feedback | null>(
-        null,
-    );
-    const [profileSaving, setProfileSaving] = useState(false);
-    const [password, setPassword] = useState({
-        current: '',
-        next: '',
-        confirm: '',
+    const page = usePage<{
+        profile?: Partial<EmployeeProfileForm>;
+        flash?: { success?: string; error?: string };
+    }>();
+    const fallbackProfile = getDefaultProfile(role);
+    const incomingProfile: EmployeeProfileForm = {
+        ...fallbackProfile,
+        ...page.props.profile,
+        avatarUrl: page.props.profile?.avatarUrl ?? '',
+    };
+
+    const profileForm = useForm<ProfileFormData>({
+        name: incomingProfile.name,
+        email: incomingProfile.email,
+        phone: incomingProfile.phone,
+        avatar: null,
     });
+    const passwordForm = useForm<PasswordFormData>({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+    });
+
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const [avatarError, setAvatarError] = useState<string | null>(null);
     const [showPasswords, setShowPasswords] = useState(false);
-    const [passwordSaving, setPasswordSaving] = useState(false);
-    const [passwordFeedback, setPasswordFeedback] = useState<Feedback | null>(
-        null,
-    );
     const avatarInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        setProfile(readProfile(role));
-    }, [role]);
+    const profile: EmployeeProfileForm = {
+        ...incomingProfile,
+        name: profileForm.data.name,
+        email: profileForm.data.email,
+        phone: profileForm.data.phone,
+    };
+    const password = passwordForm.data;
+    const setPassword = (
+        updater: (current: PasswordFormData) => PasswordFormData,
+    ) => {
+        passwordForm.setData(updater(passwordForm.data));
+    };
 
     useEffect(() => {
         return () => {
@@ -221,8 +181,8 @@ export function EmployeeProfileSettings() {
     }, [avatarPreview]);
 
     const updateProfile = (key: 'name' | 'email' | 'phone', value: string) => {
-        setProfile((current) => ({ ...current, [key]: value }));
-        setProfileFeedback(null);
+        profileForm.setData(key, value);
+        profileForm.clearErrors(key);
     };
 
     const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -231,160 +191,66 @@ export function EmployeeProfileSettings() {
         if (!file) return;
 
         if (!ACCEPTED_AVATAR_TYPES.includes(file.type)) {
-            setProfileFeedback({
-                tone: 'error',
-                message: 'Format foto harus JPG, PNG, atau WebP.',
-            });
+            setAvatarError('Format foto harus JPG, PNG, atau WebP.');
             return;
         }
         if (file.size > MAX_AVATAR_SIZE) {
-            setProfileFeedback({
-                tone: 'error',
-                message: 'Ukuran foto maksimal 5 MB.',
-            });
+            setAvatarError('Ukuran foto maksimal 5 MB.');
             return;
         }
 
-        setAvatarFile(file);
+        if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+        setAvatarError(null);
+        profileForm.setData('avatar', file);
+        profileForm.clearErrors('avatar');
         setAvatarPreview(URL.createObjectURL(file));
-        setProfileFeedback(null);
     };
 
-    const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (profileSaving) return;
-
-        const name = profile.name.trim();
-        const email = profile.email.trim();
-        const phone = profile.phone.trim();
-        if (name.length < 2) {
-            setProfileFeedback({
-                tone: 'error',
-                message: 'Nama lengkap minimal 2 karakter.',
-            });
-            return;
-        }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-            setProfileFeedback({
-                tone: 'error',
-                message: 'Format email belum valid.',
-            });
-            return;
-        }
-        const phoneDigits = phone.replace(/\D/g, '');
-        if (phoneDigits.length < 9 || phoneDigits.length > 15) {
-            setProfileFeedback({
-                tone: 'error',
-                message: 'Masukkan nomor WhatsApp yang valid.',
-            });
-            return;
-        }
-
-        setProfileSaving(true);
-        setProfileFeedback(null);
-        try {
-            const avatarUrl = avatarFile
-                ? await uploadAvatar(avatarFile)
-                : profile.avatarUrl;
-            const nextProfile = {
-                ...profile,
-                name,
-                email,
-                phone,
-                avatarUrl,
-            };
-            window.localStorage.setItem(
-                PROFILE_STORAGE_KEY,
-                JSON.stringify({ ...nextProfile, role }),
-            );
-            window.dispatchEvent(
-                new CustomEvent(PROFILE_UPDATED_EVENT, {
-                    detail: { ...nextProfile, role },
-                }),
-            );
-            setProfile(nextProfile);
-            setAvatarFile(null);
-            setAvatarPreview(null);
-            setProfileFeedback({
-                tone: 'success',
-                message: 'Profil pegawai berhasil disimpan.',
-            });
-        } catch (error) {
-            setProfileFeedback({
-                tone: 'error',
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : 'Profil gagal disimpan. Silakan coba lagi.',
-            });
-        } finally {
-            setProfileSaving(false);
-        }
+        setAvatarError(null);
+        profileForm.post('/employee-portal/profile', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                setAvatarPreview(null);
+                profileForm.setData('avatar', null);
+            },
+        });
     };
 
-    const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (passwordSaving) return;
-        setPasswordFeedback(null);
-
-        if (!password.current) {
-            setPasswordFeedback({
-                tone: 'error',
-                message: 'Password saat ini wajib diisi.',
-            });
-            return;
-        }
-        if (password.next.length < 8) {
-            setPasswordFeedback({
-                tone: 'error',
-                message: 'Password baru minimal 8 karakter.',
-            });
-            return;
-        }
-        if (password.next === password.current) {
-            setPasswordFeedback({
-                tone: 'error',
-                message: 'Password baru harus berbeda dari password saat ini.',
-            });
-            return;
-        }
-        if (password.next !== password.confirm) {
-            setPasswordFeedback({
-                tone: 'error',
-                message: 'Konfirmasi password baru belum cocok.',
-            });
-            return;
-        }
-
-        setPasswordSaving(true);
-        try {
-            await apiClient.post<unknown>(
-                '/api/employee-portal/profile/password',
-                {
-                    currentPassword: password.current,
-                    newPassword: password.next,
-                },
-            );
-            setPassword({ current: '', next: '', confirm: '' });
-            setPasswordFeedback({
-                tone: 'success',
-                message: 'Password berhasil diperbarui.',
-            });
-        } catch (error) {
-            setPasswordFeedback({
-                tone: 'error',
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : 'Password gagal diperbarui. Silakan coba lagi.',
-            });
-        } finally {
-            setPasswordSaving(false);
-        }
+        passwordForm.post('/employee-portal/profile/password', {
+            preserveScroll: true,
+            onSuccess: () => passwordForm.reset(),
+        });
     };
 
     const weeklyShifts = getWeeklyShifts(role);
-    const avatarUrl = avatarPreview ?? profile.avatarUrl;
+    const avatarUrl = avatarPreview ?? incomingProfile.avatarUrl;
+    const profileSaving = profileForm.processing;
+    const passwordSaving = passwordForm.processing;
+    const flash = page.props.flash;
+    const flashFeedback: Feedback | null = flash?.success
+        ? { tone: 'success', message: flash.success }
+        : flash?.error
+          ? { tone: 'error', message: flash.error }
+          : profileForm.hasErrors
+            ? {
+                  tone: 'error',
+                  message:
+                      Object.values(profileForm.errors)[0] ??
+                      'Periksa kembali data profil.',
+              }
+            : passwordForm.hasErrors
+              ? {
+                    tone: 'error',
+                    message:
+                        Object.values(passwordForm.errors)[0] ??
+                        'Periksa kembali data password.',
+                }
+              : null;
 
     return (
         <EmployeeAppShell>
@@ -398,6 +264,10 @@ export function EmployeeProfileSettings() {
                         kelola password akun Anda.
                     </p>
                 </header>
+
+                {flashFeedback ? (
+                    <FeedbackMessage feedback={flashFeedback} />
+                ) : null}
 
                 <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]">
                     <div className="space-y-5">
@@ -463,7 +333,14 @@ export function EmployeeProfileSettings() {
                                                     ',',
                                                 )}
                                                 className="sr-only"
+                                                name="avatar"
                                                 onChange={handleAvatarChange}
+                                            />
+                                            <FieldError
+                                                message={
+                                                    avatarError ??
+                                                    profileForm.errors.avatar
+                                                }
                                             />
                                         </div>
                                     </div>
@@ -489,6 +366,11 @@ export function EmployeeProfileSettings() {
                                                 maxLength={100}
                                                 required
                                                 className="h-10"
+                                            />
+                                            <FieldError
+                                                message={
+                                                    profileForm.errors.name
+                                                }
                                             />
                                         </div>
                                         <div className="space-y-1.5">
@@ -517,6 +399,11 @@ export function EmployeeProfileSettings() {
                                                 required
                                                 className="h-10"
                                             />
+                                            <FieldError
+                                                message={
+                                                    profileForm.errors.email
+                                                }
+                                            />
                                         </div>
                                         <div className="space-y-1.5">
                                             <label
@@ -543,6 +430,11 @@ export function EmployeeProfileSettings() {
                                                 maxLength={24}
                                                 required
                                                 className="h-10"
+                                            />
+                                            <FieldError
+                                                message={
+                                                    profileForm.errors.phone
+                                                }
                                             />
                                         </div>
                                     </div>
@@ -588,11 +480,6 @@ export function EmployeeProfileSettings() {
                                         </Button>
                                     </div>
 
-                                    {profileFeedback ? (
-                                        <FeedbackMessage
-                                            feedback={profileFeedback}
-                                        />
-                                    ) : null}
                                 </form>
                             </CardContent>
                         </Card>
@@ -619,41 +506,57 @@ export function EmployeeProfileSettings() {
                                     <PasswordInput
                                         id="employee-current-password"
                                         label="Password saat ini"
-                                        value={password.current}
+                                        value={password.currentPassword}
                                         visible={showPasswords}
                                         disabled={passwordSaving}
                                         onChange={(value) =>
                                             setPassword((current) => ({
                                                 ...current,
-                                                current: value,
+                                                currentPassword: value,
                                             }))
+                                        }
+                                    />
+                                    <FieldError
+                                        message={
+                                            passwordForm.errors.currentPassword
                                         }
                                     />
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <PasswordInput
                                             id="employee-new-password"
                                             label="Password baru"
-                                            value={password.next}
+                                            value={password.newPassword}
                                             visible={showPasswords}
                                             disabled={passwordSaving}
                                             onChange={(value) =>
                                                 setPassword((current) => ({
                                                     ...current,
-                                                    next: value,
+                                                    newPassword: value,
                                                 }))
+                                            }
+                                        />
+                                        <FieldError
+                                            message={
+                                                passwordForm.errors.newPassword
                                             }
                                         />
                                         <PasswordInput
                                             id="employee-confirm-password"
                                             label="Konfirmasi password baru"
-                                            value={password.confirm}
+                                            value={password.confirmPassword}
                                             visible={showPasswords}
                                             disabled={passwordSaving}
                                             onChange={(value) =>
                                                 setPassword((current) => ({
                                                     ...current,
-                                                    confirm: value,
+                                                    confirmPassword: value,
                                                 }))
+                                            }
+                                        />
+                                        <FieldError
+                                            message={
+                                                passwordForm.errors
+                                                    .confirmPassword
                                             }
                                         />
                                     </div>
@@ -704,11 +607,6 @@ export function EmployeeProfileSettings() {
                                                 : 'Perbarui password'}
                                         </Button>
                                     </div>
-                                    {passwordFeedback ? (
-                                        <FeedbackMessage
-                                            feedback={passwordFeedback}
-                                        />
-                                    ) : null}
                                 </form>
                             </CardContent>
                         </Card>
@@ -776,7 +674,7 @@ export function EmployeeProfileSettings() {
                             </ul>
                             <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
                                 Jadwal aktual mengikuti roster yang ditetapkan
-                                Super Admin.
+                                Admin.
                             </p>
                         </CardContent>
                     </Card>

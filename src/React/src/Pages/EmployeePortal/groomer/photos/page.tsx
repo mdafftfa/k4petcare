@@ -1,3 +1,4 @@
+import { useForm, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     Camera,
@@ -34,10 +35,13 @@ type GroomingPhoto = {
     published: boolean;
 };
 
-type UploadTicket = {
-    uploadUrl: string;
-    publicUrl: string;
+type UploadFormData = {
+    sessionId: string;
+    stage: PhotoStage;
+    photo: File | null;
 };
+
+type PublishedPhotos = Record<string, Record<string, string>>;
 
 const SESSIONS: GroomingSession[] = [
     {
@@ -80,7 +84,6 @@ const SESSIONS: GroomingSession[] = [
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const API_BASE_URL = import.meta.env.VITE_K4_API_URL?.replace(/\/+$/, '') ?? '';
 
 const STAGE_DETAILS: Record<
     PhotoStage,
@@ -96,152 +99,49 @@ const STAGE_DETAILS: Record<
     },
 };
 
-function getErrorMessage(error: unknown) {
-    return error instanceof Error
-        ? error.message
-        : 'Terjadi kesalahan saat mengunggah foto. Silakan coba lagi.';
-}
-
-async function getResponseError(response: Response) {
-    const body = await response.json().catch(() => null);
-    if (
-        body &&
-        typeof body === 'object' &&
-        'message' in body &&
-        typeof body.message === 'string'
-    ) {
-        return body.message;
-    }
-    return `Permintaan gagal (HTTP ${response.status}).`;
-}
-
-async function requestUploadTicket(file: File): Promise<UploadTicket> {
-    const response = await fetch('/api/uploads/r2', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            fileName: file.name,
-            contentType: file.type,
-            folder: 'grooming',
-        }),
-    });
-
-    if (!response.ok) {
-        throw new Error(await getResponseError(response));
-    }
-
-    const ticket: unknown = await response.json();
-    if (
-        !ticket ||
-        typeof ticket !== 'object' ||
-        !('uploadUrl' in ticket) ||
-        typeof ticket.uploadUrl !== 'string' ||
-        !('publicUrl' in ticket) ||
-        typeof ticket.publicUrl !== 'string'
-    ) {
-        throw new Error('Respons presigned URL dari server tidak valid.');
-    }
-
-    let uploadUrl: URL;
-    let publicUrl: URL;
-    try {
-        uploadUrl = new URL(ticket.uploadUrl);
-        publicUrl = new URL(ticket.publicUrl);
-    } catch {
-        throw new Error('URL unggah atau foto publik dari server tidak valid.');
-    }
-    if (
-        (uploadUrl.protocol !== 'https:' && uploadUrl.protocol !== 'http:') ||
-        (publicUrl.protocol !== 'https:' && publicUrl.protocol !== 'http:')
-    ) {
-        throw new Error('URL unggah atau foto publik dari server tidak valid.');
-    }
-
-    return { uploadUrl: uploadUrl.toString(), publicUrl: publicUrl.toString() };
-}
-
-function putFileToStorage(
-    uploadUrl: string,
-    file: File,
-    onProgress: (progress: number) => void,
-) {
-    return new Promise<void>((resolve, reject) => {
-        const request = new XMLHttpRequest();
-        request.open('PUT', uploadUrl);
-        request.setRequestHeader('Content-Type', file.type);
-        request.upload.addEventListener('progress', (event) => {
-            if (event.lengthComputable) {
-                onProgress(Math.round((event.loaded / event.total) * 100));
-            }
-        });
-        request.addEventListener('load', () => {
-            if (request.status >= 200 && request.status < 300) {
-                resolve();
-            } else {
-                reject(
-                    new Error(
-                        `Gagal mengunggah ke penyimpanan (HTTP ${request.status}).`,
-                    ),
-                );
-            }
-        });
-        request.addEventListener('error', () => {
-            reject(
-                new Error(
-                    'Koneksi ke Cloudflare R2 gagal. Periksa jaringan dan CORS bucket.',
-                ),
-            );
-        });
-        request.addEventListener('abort', () => {
-            reject(new Error('Unggahan foto dibatalkan.'));
-        });
-        request.send(file);
-    });
-}
-
-async function publishPhotoToTimeline({
-    session,
-    stage,
-    photoUrl,
-}: {
-    session: GroomingSession;
-    stage: PhotoStage;
-    photoUrl: string;
-}) {
-    const response = await fetch(
-        `${API_BASE_URL}/api/grooming/sessions/${encodeURIComponent(session.id)}/photos`,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-                sessionId: session.id,
-                petName: session.petName,
-                stage,
-                photoUrl,
-            }),
-        },
-    );
-
-    if (!response.ok) {
-        throw new Error(
-            `Foto sudah tersimpan di R2, tetapi gagal diterbitkan ke timeline pelanggan. ${await getResponseError(response)}`,
-        );
-    }
+function photosFromServer(
+    server: PublishedPhotos | undefined,
+    sessionId: string,
+): Record<PhotoStage, GroomingPhoto | null> {
+    const entry = server?.[sessionId];
+    return {
+        before: entry?.before
+            ? {
+                  url: entry.before,
+                  publicUrl: entry.before,
+                  published: true,
+              }
+            : null,
+        after: entry?.after
+            ? {
+                  url: entry.after,
+                  publicUrl: entry.after,
+                  published: true,
+              }
+            : null,
+    };
 }
 
 export default function PetPhotoUploader() {
+    const page = usePage<{
+        publishedPhotos?: PublishedPhotos;
+        flash?: { success?: string; error?: string };
+    }>();
+    const serverPhotos = page.props.publishedPhotos;
+    const uploadForm = useForm<UploadFormData>({
+        sessionId: SESSIONS[0].id,
+        stage: 'before',
+        photo: null,
+    });
     const [selectedSessionId, setSelectedSessionId] = useState(SESSIONS[0].id);
     const [photos, setPhotos] = useState<
         Record<PhotoStage, GroomingPhoto | null>
-    >({
-        before: null,
-        after: null,
-    });
+    >(() => photosFromServer(serverPhotos, SESSIONS[0].id));
     const [uploadingStage, setUploadingStage] = useState<PhotoStage | null>(
         null,
     );
-    const [progress, setProgress] = useState(0);
+    const [lastAttemptStage, setLastAttemptStage] =
+        useState<PhotoStage | null>(null);
     const [errors, setErrors] = useState<Record<PhotoStage, string | null>>({
         before: null,
         after: null,
@@ -264,6 +164,12 @@ export default function PetPhotoUploader() {
     const publishedCount =
         Number(Boolean(photos.before?.published)) +
         Number(Boolean(photos.after?.published));
+    const progress = uploadForm.progress?.percentage ?? 0;
+    const serverError =
+        uploadForm.errors.photo ??
+        uploadForm.errors.sessionId ??
+        uploadForm.errors.stage ??
+        null;
 
     useEffect(() => {
         return () => {
@@ -271,6 +177,25 @@ export default function PetPhotoUploader() {
             previewUrls.current.clear();
         };
     }, []);
+
+    useEffect(() => {
+        const server = serverPhotos?.[selectedSessionId];
+        if (!server) return;
+
+        setPhotos((current) => {
+            const next = { ...current };
+            (['before', 'after'] as const).forEach((stage) => {
+                const url = server[stage];
+                if (!url || next[stage]?.published) return;
+                if (next[stage]?.url.startsWith('blob:')) {
+                    URL.revokeObjectURL(next[stage]!.url);
+                    previewUrls.current.delete(next[stage]!.url);
+                }
+                next[stage] = { url, publicUrl: url, published: true };
+            });
+            return next;
+        });
+    }, [serverPhotos, selectedSessionId]);
 
     const revokePreview = (url: string) => {
         if (!url.startsWith('blob:')) return;
@@ -282,57 +207,53 @@ export default function PetPhotoUploader() {
         setPhotos((current) => ({ ...current, [stage]: photo }));
     };
 
-    const savePhoto = async (stage: PhotoStage, photo: GroomingPhoto) => {
+    const uploadPhoto = (stage: PhotoStage, file: File) => {
         setUploadingStage(stage);
-        setProgress(photo.publicUrl ? 100 : 0);
+        setLastAttemptStage(stage);
         setErrors((current) => ({ ...current, [stage]: null }));
         setNotice(null);
-
-        try {
-            let publicUrl = photo.publicUrl;
-            if (!publicUrl) {
-                if (!photo.file) {
-                    throw new Error(
-                        'File foto tidak tersedia. Pilih ulang foto untuk mencoba lagi.',
-                    );
-                }
-                const ticket = await requestUploadTicket(photo.file);
-                await putFileToStorage(
-                    ticket.uploadUrl,
-                    photo.file,
-                    setProgress,
+        uploadForm.clearErrors();
+        uploadForm.transform(() => ({
+            sessionId: selectedSession.id,
+            stage,
+            photo: file,
+        }));
+        uploadForm.post('/employee-portal/groomer/photos', {
+            forceFormData: true,
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                setNotice(
+                    `Foto ${STAGE_DETAILS[stage].title.toLowerCase()} ${selectedSession.petName} berhasil diterbitkan ke timeline pelanggan.`,
                 );
-                publicUrl = ticket.publicUrl;
-                photo = { ...photo, publicUrl };
-                setStagePhoto(stage, photo);
-            }
-
-            await publishPhotoToTimeline({
-                session: selectedSession,
-                stage,
-                photoUrl: publicUrl,
-            });
-
-            setStagePhoto(stage, {
-                url: publicUrl,
-                publicUrl,
-                published: true,
-            });
-            revokePreview(photo.url);
-            setNotice(
-                `Foto ${STAGE_DETAILS[stage].title.toLowerCase()} ${selectedSession.petName} berhasil diterbitkan ke timeline pelanggan.`,
-            );
-        } catch (error) {
-            setErrors((current) => ({
-                ...current,
-                [stage]: getErrorMessage(error),
-            }));
-        } finally {
-            setUploadingStage(null);
-        }
+                uploadForm.setData('photo', null);
+            },
+            onError: (formErrors) => {
+                setErrors((current) => ({
+                    ...current,
+                    [stage]:
+                        formErrors.photo ??
+                        formErrors.sessionId ??
+                        formErrors.stage ??
+                        'Gagal mengunggah foto. Silakan coba lagi.',
+                }));
+            },
+            onFinish: () => setUploadingStage(null),
+        });
     };
 
-    const handleFile = async (stage: PhotoStage, file?: File) => {
+    const savePhoto = (stage: PhotoStage, photo: GroomingPhoto) => {
+        if (!photo.file) {
+            setErrors((current) => ({
+                ...current,
+                [stage]: 'File foto tidak tersedia. Pilih ulang foto untuk mencoba lagi.',
+            }));
+            return;
+        }
+        uploadPhoto(stage, photo.file);
+    };
+
+    const handleFile = (stage: PhotoStage, file?: File) => {
         if (!file) return;
         setErrors((current) => ({ ...current, [stage]: null }));
         setNotice(null);
@@ -355,16 +276,15 @@ export default function PetPhotoUploader() {
         revokePreview(photos[stage]?.url ?? '');
         const previewUrl = URL.createObjectURL(file);
         previewUrls.current.add(previewUrl);
-        const photo = { url: previewUrl, file, published: false };
-        setStagePhoto(stage, photo);
-        await savePhoto(stage, photo);
+        setStagePhoto(stage, { url: previewUrl, file, published: false });
+        uploadPhoto(stage, file);
     };
 
     const handleFileInput =
         (stage: PhotoStage) => (event: ChangeEvent<HTMLInputElement>) => {
             const file = event.target.files?.[0];
             event.target.value = '';
-            void handleFile(stage, file);
+            handleFile(stage, file);
         };
 
     const clearPhoto = (stage: PhotoStage) => {
@@ -442,7 +362,7 @@ export default function PetPhotoUploader() {
                                                     aria-hidden="true"
                                                 />
                                                 {photo.publicUrl
-                                                    ? 'Menerbitkan ke timeline...'
+                                                    ? 'Mengunggah foto...'
                                                     : 'Mengunggah ke R2...'}
                                             </span>
                                             <span>{progress}%</span>
@@ -568,7 +488,8 @@ export default function PetPhotoUploader() {
                         className="sr-only"
                         onChange={handleFileInput(stage)}
                     />
-                    {errors[stage] ? (
+                    {errors[stage] ??
+                    (lastAttemptStage === stage ? serverError : null) ? (
                         <p
                             role="alert"
                             className="mt-3 flex items-start gap-2 text-xs font-medium text-red-700"
@@ -577,7 +498,12 @@ export default function PetPhotoUploader() {
                                 className="mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            <span>{errors[stage]}</span>
+                            <span>
+                                {errors[stage] ??
+                                    (lastAttemptStage === stage
+                                        ? serverError
+                                        : null)}
+                            </span>
                         </p>
                     ) : null}
                 </div>
@@ -641,14 +567,17 @@ export default function PetPhotoUploader() {
                                                 photos.after?.url ?? '',
                                             );
                                             setSelectedSessionId(session.id);
-                                            setPhotos({
-                                                before: null,
-                                                after: null,
-                                            });
+                                            setPhotos(
+                                                photosFromServer(
+                                                    serverPhotos,
+                                                    session.id,
+                                                ),
+                                            );
                                             setErrors({
                                                 before: null,
                                                 after: null,
                                             });
+                                            uploadForm.clearErrors();
                                             setNotice(null);
                                         }}
                                         className={cn(
@@ -779,10 +708,10 @@ export default function PetPhotoUploader() {
                                 aria-hidden="true"
                             />
                             <p>
-                                Foto diunggah ke Cloudflare R2 melalui presigned
-                                URL. Setelah berhasil, metadata foto dikirim ke
-                                API sesi grooming agar muncul pada timeline
-                                pelanggan di k4petcare-client.
+                                Foto dikirim ke backend melalui form Inertia,
+                                lalu disimpan ke Cloudflare R2 dan diterbitkan
+                                ke timeline pelanggan sebagai bagian dari sesi
+                                grooming.
                             </p>
                         </div>
                     </div>

@@ -17,7 +17,7 @@ import { Button } from '@/admin-ui/button';
 import { Card, CardContent } from '@/admin-ui/card';
 import { Input } from '@/admin-ui/input';
 
-type EmployeeRole = 'superadmin' | 'cashier' | 'doctor' | 'groomer';
+type EmployeeRole = 'admin' | 'cashier' | 'doctor' | 'groomer';
 
 const REMEMBER_KEY = 'k4petcare.employee.identifier';
 
@@ -35,7 +35,7 @@ async function verifyEmployeeCredentials(
     if (value.includes('kasir') || value.includes('cashier')) return 'cashier';
     if (value.includes('dokter') || value.includes('doctor')) return 'doctor';
     if (value.includes('groomer')) return 'groomer';
-    return 'superadmin';
+    return 'admin';
 }
 
 export default function EmployeeLoginView() {

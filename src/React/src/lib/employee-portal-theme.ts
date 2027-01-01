@@ -32,26 +32,26 @@ const TITLE_PREFIXES: Array<[string, string]> = [
         'Papan Kanban Grooming - K4PetCare Employee Portal',
     ],
     [
-        '/employee-portal/superadmin/employees',
+        '/employee-portal/admin/employees',
         'Kelola Data Pegawai - K4PetCare Employee Portal',
     ],
     [
-        '/employee-portal/superadmin/inventory',
+        '/employee-portal/admin/inventory',
         'Inventaris Produk Petshop - K4PetCare Employee Portal',
     ],
     [
-        '/employee-portal/superadmin/quota',
+        '/employee-portal/admin/quota',
         'Pengaturan Kuota Harian - K4PetCare Employee Portal',
     ],
     [
-        '/employee-portal/superadmin/shifts',
+        '/employee-portal/admin/shifts',
         'Jadwal Shift Pegawai - K4PetCare Employee Portal',
     ],
 ];
 
 function resolveTitle(pathname: string) {
-    if (pathname === '/employee-portal/superadmin') {
-        return 'Super Admin Dashboard - K4PetCare Employee Portal';
+    if (pathname === '/employee-portal/admin') {
+        return 'Admin Dashboard - K4PetCare Employee Portal';
     }
 
     for (const [prefix, title] of TITLE_PREFIXES) {

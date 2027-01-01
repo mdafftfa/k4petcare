@@ -1,3 +1,5 @@
+import { ApexChart } from '@/components/ApexChart';
+import type { ApexAxisChartSeries, ApexOptions } from 'apexcharts';
 import {
     CalendarDays,
     CheckCircle2,
@@ -208,6 +210,101 @@ function formatPercent(value: number) {
 
 function getMonthTotal(row: MonthRow) {
     return row.products + row.clinic + row.grooming;
+}
+
+function formatCompactRupiah(value: number) {
+    if (value >= 1_000_000_000) {
+        return `Rp ${numberFormatter.format(value / 1_000_000_000)} M`;
+    }
+    if (value >= 1_000_000) {
+        return `Rp ${numberFormatter.format(value / 1_000_000)} jt`;
+    }
+    if (value >= 1_000) {
+        return `Rp ${numberFormatter.format(value / 1_000)} rb`;
+    }
+    return `Rp ${numberFormatter.format(value)}`;
+}
+
+function MonthlyRevenueChart() {
+    const options = useMemo<ApexOptions>(
+        () => ({
+            chart: {
+                stacked: true,
+                fontFamily: 'inherit',
+                toolbar: { show: false },
+                zoom: { enabled: false },
+            },
+            colors: ['#10B981', '#0EA5E9', '#A78BFA'],
+            plotOptions: {
+                bar: {
+                    borderRadius: 3,
+                    borderRadiusApplication: 'end',
+                    columnWidth: '58%',
+                },
+            },
+            dataLabels: { enabled: false },
+            legend: { show: false },
+            grid: {
+                borderColor: '#E2E8F0',
+                strokeDashArray: 4,
+                padding: { top: 4, right: 8, bottom: 0, left: 8 },
+            },
+            xaxis: {
+                categories: MONTHLY.map((row) => row.label),
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+                labels: {
+                    style: { colors: '#64748B', fontSize: '10px' },
+                },
+            },
+            yaxis: {
+                labels: {
+                    style: { colors: '#94A3B8', fontSize: '10px' },
+                    formatter: (value) => formatCompactRupiah(value),
+                },
+            },
+            tooltip: {
+                shared: true,
+                intersect: false,
+                y: {
+                    formatter: (value) => formatRupiah(value),
+                },
+            },
+        }),
+        [],
+    );
+
+    const series = useMemo<ApexAxisChartSeries>(
+        () => [
+            {
+                name: 'Penjualan Produk Petshop',
+                data: MONTHLY.map((row) => row.products),
+            },
+            {
+                name: 'Layanan Klinik',
+                data: MONTHLY.map((row) => row.clinic),
+            },
+            {
+                name: 'Layanan Grooming',
+                data: MONTHLY.map((row) => row.grooming),
+            },
+        ],
+        [],
+    );
+
+    return (
+        <div
+            role="img"
+            aria-label={`Grafik pendapatan bulanan ${YEAR} per kategori.`}
+        >
+            <ApexChart
+                type="bar"
+                height={260}
+                options={options}
+                series={series}
+            />
+        </div>
+    );
 }
 
 export default function FinancialReportDashboard() {
@@ -535,74 +632,7 @@ export default function FinancialReportDashboard() {
                             </CardHeader>
 
                             <CardContent className="p-4">
-                                <div className="flex h-56 items-end gap-1.5 sm:gap-2">
-                                    {MONTHLY.map((row) => {
-                                        const total = getMonthTotal(row);
-                                        const hasData = total > 0;
-                                        const height = (value: number) =>
-                                            report.maxTotal > 0
-                                                ? `${(value / report.maxTotal) * 100}%`
-                                                : '0%';
-
-                                        return (
-                                            <div
-                                                key={row.month}
-                                                className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
-                                            >
-                                                <div
-                                                    title={
-                                                        hasData
-                                                            ? `${row.label} ${YEAR} · Total ${formatRupiah(total)} — Produk ${formatRupiah(row.products)}, Klinik ${formatRupiah(row.clinic)}, Grooming ${formatRupiah(row.grooming)}`
-                                                            : `${row.label} ${YEAR} · belum ada data`
-                                                    }
-                                                    className="flex w-full max-w-9 flex-1 flex-col justify-end overflow-hidden rounded-md"
-                                                >
-                                                    {hasData ? (
-                                                        <>
-                                                            <div
-                                                                style={{
-                                                                    height: height(
-                                                                        row.grooming,
-                                                                    ),
-                                                                }}
-                                                                className="w-full rounded-t-md bg-violet-400"
-                                                            />
-                                                            <div
-                                                                style={{
-                                                                    height: height(
-                                                                        row.clinic,
-                                                                    ),
-                                                                }}
-                                                                className="w-full bg-sky-500"
-                                                            />
-                                                            <div
-                                                                style={{
-                                                                    height: height(
-                                                                        row.products,
-                                                                    ),
-                                                                }}
-                                                                className="w-full rounded-b-md bg-emerald-500"
-                                                            />
-                                                        </>
-                                                    ) : (
-                                                        <div className="h-1.5 w-full rounded bg-slate-200" />
-                                                    )}
-                                                </div>
-
-                                                <span
-                                                    className={cn(
-                                                        'text-[10px] font-semibold',
-                                                        hasData
-                                                            ? 'text-slate-600'
-                                                            : 'text-slate-300',
-                                                    )}
-                                                >
-                                                    {row.label}
-                                                </span>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
+                                <MonthlyRevenueChart />
 
                                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[10px] text-slate-400">
                                     <span>

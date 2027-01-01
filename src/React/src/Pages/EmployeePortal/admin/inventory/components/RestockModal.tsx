@@ -45,7 +45,7 @@ export type RestockProduct = {
 };
 
 /**
- * Foto produk yang dipilih Super Admin.
+ * Foto produk yang dipilih Admin.
  * `publicUrl` terisi hanya jika uploader R2 sudah dijalankan; pada mode demo
  * file tetap dikirim ke `onSubmit` agar backend dapat mengunggahnya.
  */
@@ -58,10 +58,9 @@ export type RestockPhoto = {
 /**
  * Adapter unggah foto ke Cloudflare R2.
  *
- * Alur yang disarankan: backend membuat presigned PUT URL lewat S3 API R2
- * (`POST /api/uploads/r2` → `{ uploadUrl, publicUrl }`), lalu adapter melakukan
- * `PUT uploadUrl` dengan body file dan memanggil `onProgress` selama unggah.
- * Kembalikan `publicUrl` (custom domain / r2.dev) setelah selesai.
+ * Alur: kirim file lewat form Inertia multipart ke endpoint MVC backend yang
+ * memvalidasi lalu mengunggah ke R2 melalui `IFileStorage`, dan panggil
+ * `onProgress` selama unggah. Kembalikan `publicUrl` setelah selesai.
  */
 export type ProductPhotoUploader = (
     file: File,

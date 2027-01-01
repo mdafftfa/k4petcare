@@ -1,4 +1,4 @@
-export type EmployeeRole = 'superadmin' | 'cashier' | 'doctor' | 'groomer';
+export type EmployeeRole = 'admin' | 'cashier' | 'doctor' | 'groomer';
 export type EmployeeStatus = 'active' | 'inactive';
 export type ShiftKey = 'morning' | 'afternoon' | 'night';
 
@@ -14,17 +14,17 @@ export type Employee = {
 
 export type EmployeeDraft = Omit<Employee, 'id'>;
 
-export const EMPLOYEE_STORAGE_KEY = 'k4petcare-superadmin-employees';
+export const EMPLOYEE_STORAGE_KEY = 'k4petcare-admin-employees';
 
 export const ROLE_PREFIX: Record<EmployeeRole, string> = {
-    superadmin: 'SA',
+    admin: 'AD',
     cashier: 'KS',
     doctor: 'DR',
     groomer: 'GR',
 };
 
 export const ROLE_ORDER: EmployeeRole[] = [
-    'superadmin',
+    'admin',
     'cashier',
     'doctor',
     'groomer',
@@ -43,11 +43,11 @@ export const SHIFT_ORDER: ShiftKey[] = ['morning', 'afternoon', 'night'];
  */
 export const INITIAL_EMPLOYEES: Employee[] = [
     {
-        id: 'K4-SA-014',
+        id: 'K4-AD-014',
         name: 'Rani Puspita',
         email: 'rani.puspita@k4petcare.id',
         phone: '0812-3456-7890',
-        role: 'superadmin',
+        role: 'admin',
         shift: 'morning',
         status: 'active',
     },
@@ -106,11 +106,11 @@ export const INITIAL_EMPLOYEES: Employee[] = [
         status: 'active',
     },
     {
-        id: 'K4-SA-018',
+        id: 'K4-AD-018',
         name: 'Dimas Prayoga',
         email: 'dimas.prayoga@k4petcare.id',
         phone: '0819-3344-5566',
-        role: 'superadmin',
+        role: 'admin',
         shift: 'afternoon',
         status: 'active',
     },

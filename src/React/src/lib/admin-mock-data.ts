@@ -1,4 +1,4 @@
-export type EmployeeRole = 'superadmin' | 'cashier' | 'doctor' | 'groomer';
+export type EmployeeRole = 'admin' | 'cashier' | 'doctor' | 'groomer';
 export type EmployeeShift = 'morning' | 'afternoon' | 'night';
 export type EmployeeStatus = 'active' | 'inactive';
 
@@ -181,11 +181,11 @@ export interface MedicalRecord {
 
 export const MOCK_EMPLOYEES: Employee[] = [
     {
-        id: 'K4-SA-014',
+        id: 'K4-AD-014',
         name: 'Rani Puspita',
         email: 'rani.puspita@k4petcare.id',
         phone: '0812-3456-7890',
-        role: 'superadmin',
+        role: 'admin',
         shift: 'morning',
         status: 'active',
     },

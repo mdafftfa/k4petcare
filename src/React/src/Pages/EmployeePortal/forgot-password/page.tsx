@@ -18,8 +18,8 @@ import { Input } from '@/admin-ui/input';
 const REMEMBER_KEY = 'k4petcare.employee.identifier';
 
 /**
- * Placeholder pengajuan reset password. Ganti dengan request ke API
- * (mis. POST /api/employee-portal/password-reset) saat backend tersedia.
+ * Placeholder pengajuan reset password pegawai. Ganti dengan form Inertia
+ * ke endpoint MVC saat alur reset password pegawai backend tersedia.
  */
 async function requestPasswordReset(identifier: string) {
     await new Promise((resolve) => setTimeout(resolve, 600));
@@ -95,8 +95,8 @@ export default function ForgotPasswordView() {
                                                 Permintaan reset terkirim
                                             </p>
                                             <p className="mt-1 text-xs leading-relaxed text-emerald-800">
-                                                Super Admin akan membuatkan
-                                                password sementara untuk{' '}
+                                                Admin akan membuatkan password
+                                                sementara untuk{' '}
                                                 <span className="font-semibold">
                                                     {identifier.trim()}
                                                 </span>
@@ -144,7 +144,7 @@ export default function ForgotPasswordView() {
                                             autoComplete="username"
                                             autoCapitalize="none"
                                             spellCheck={false}
-                                            placeholder="nama@k4petcare.id atau K4-SA-014"
+                                            placeholder="nama@k4petcare.id atau K4-AD-014"
                                             value={identifier}
                                             onChange={(e) => {
                                                 setIdentifier(e.target.value);

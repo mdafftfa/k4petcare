@@ -71,9 +71,9 @@ const NOTIFICATION_META: Record<
 };
 
 const NOTIFICATION_LINKS: Record<SystemNotificationType, string> = {
-    booking: '/employee-portal/superadmin',
+    booking: '/employee-portal/admin',
     emergency: '/employee-portal/doctor/queue',
-    low_stock: '/employee-portal/superadmin/inventory',
+    low_stock: '/employee-portal/admin/inventory',
     payment: '/employee-portal/cashier/payments',
 };
 

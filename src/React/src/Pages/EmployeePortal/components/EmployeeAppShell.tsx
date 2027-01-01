@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { useEmployeePortalChrome } from '@/lib/employee-portal-theme';
 import Link from '@/lib/link';
 import { usePathname, useRouter } from '@/lib/navigation';
@@ -60,7 +61,7 @@ import {
     type SystemNotification,
 } from '@/Pages/EmployeePortal/components/NotificationDrawer';
 
-export type EmployeeRole = 'superadmin' | 'cashier' | 'doctor' | 'groomer';
+export type EmployeeRole = 'admin' | 'cashier' | 'doctor' | 'groomer';
 
 type NavItem = {
     label: string;
@@ -94,18 +95,17 @@ type Shift = {
 };
 
 const IDENTIFIER_STORAGE_KEY = 'k4petcare.employee.identifier';
-const PROFILE_STORAGE_KEY = 'k4petcare.employee.profile';
 const SEARCH_INPUT_ID = 'employee-portal-global-search';
 
 export const EMPLOYEE_ROLE_LABELS: Record<EmployeeRole, string> = {
-    superadmin: 'Super Admin',
+    admin: 'Admin',
     cashier: 'Kasir',
     doctor: 'Dokter',
     groomer: 'Groomer',
 };
 
 export const EMPLOYEE_ROLE_PATHS: Record<EmployeeRole, string> = {
-    superadmin: '/employee-portal/superadmin',
+    admin: '/employee-portal/admin',
     cashier: '/employee-portal/cashier',
     doctor: '/employee-portal/doctor',
     groomer: '/employee-portal/groomer',
@@ -121,84 +121,84 @@ const MASTER_DATA_SERVICES: MasterDataService[] = [
 const MASTER_DATA_ITEMS: MasterDataItem[] = [
     {
         label: 'Inventaris',
-        href: '/employee-portal/superadmin/inventory',
+        href: '/employee-portal/admin/inventory',
         icon: Package,
         masterDataService: 'Pet Shop',
     },
     {
         label: 'Kategori Produk',
-        href: '/employee-portal/superadmin/categories',
+        href: '/employee-portal/admin/categories',
         icon: Tags,
         masterDataService: 'Pet Shop',
     },
     {
         label: 'Layanan & Paket',
-        href: '/employee-portal/superadmin/master-data/grooming/services',
+        href: '/employee-portal/admin/master-data/grooming/services',
         icon: Scissors,
         masterDataService: 'Pet Grooming',
     },
     {
         label: 'Add-ons Grooming',
-        href: '/employee-portal/superadmin/master-data/grooming/addons',
+        href: '/employee-portal/admin/master-data/grooming/addons',
         icon: Sparkles,
         masterDataService: 'Pet Grooming',
     },
     {
         label: 'Tindakan & tarif',
-        href: '/employee-portal/superadmin/master-data/medical-services',
+        href: '/employee-portal/admin/master-data/medical-services',
         icon: Stethoscope,
         masterDataService: 'Pet Medical',
     },
     {
         label: 'Kamar & tarif',
-        href: '/employee-portal/superadmin/hotel',
+        href: '/employee-portal/admin/hotel',
         icon: BedDouble,
         masterDataService: 'Pet Hotel',
     },
 ];
 
 const NAVIGATION: Record<EmployeeRole, NavItem[]> = {
-    superadmin: [
+    admin: [
         {
             label: 'Overview',
-            href: '/employee-portal/superadmin',
+            href: '/employee-portal/admin',
             icon: LayoutDashboard,
         },
         {
             label: 'Kuota Layanan',
-            href: '/employee-portal/superadmin/quota',
+            href: '/employee-portal/admin/quota',
             icon: Gauge,
         },
         {
             label: 'Kelola Pegawai',
-            href: '/employee-portal/superadmin/employees',
+            href: '/employee-portal/admin/employees',
             icon: Users,
         },
         {
             label: 'Shift Roster',
-            href: '/employee-portal/superadmin/shifts',
+            href: '/employee-portal/admin/shifts',
             icon: CalendarClock,
         },
         {
             label: 'Inventaris',
-            href: '/employee-portal/superadmin/inventory',
+            href: '/employee-portal/admin/inventory',
             icon: Package,
             masterDataService: 'Pet Shop',
         },
         {
             label: 'Kategori Produk',
-            href: '/employee-portal/superadmin/categories',
+            href: '/employee-portal/admin/categories',
             icon: Tags,
             masterDataService: 'Pet Shop',
         },
         {
             label: 'Promo',
-            href: '/employee-portal/superadmin/promos',
+            href: '/employee-portal/admin/promos',
             icon: TicketPercent,
         },
         {
             label: 'Diskon',
-            href: '/employee-portal/superadmin/discounts',
+            href: '/employee-portal/admin/discounts',
             icon: BadgePercent,
         },
     ],
@@ -261,25 +261,25 @@ const NAVIGATION: Record<EmployeeRole, NavItem[]> = {
 };
 
 const ROLE_ICONS: Record<EmployeeRole, LucideIcon> = {
-    superadmin: Users,
+    admin: Users,
     cashier: CreditCard,
     doctor: Stethoscope,
     groomer: PawPrint,
 };
 
 const ROLE_BADGE_CLASSES: Record<EmployeeRole, string> = {
-    superadmin: 'border-sky-200 bg-sky-50 text-sky-700',
+    admin: 'border-sky-200 bg-sky-50 text-sky-700',
     cashier: 'border-amber-200 bg-amber-50 text-amber-700',
     doctor: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     groomer: 'border-violet-200 bg-violet-50 text-violet-700',
 };
 
 const DEFAULT_PROFILES: Record<EmployeeRole, EmployeeProfile> = {
-    superadmin: {
+    admin: {
         name: 'Rani Puspita',
-        employeeId: 'K4-SA-014',
+        employeeId: 'K4-AD-014',
         email: 'rani.puspita@k4petcare.id',
-        jobTitle: 'Super Admin',
+        jobTitle: 'Admin',
     },
     cashier: {
         name: 'Bagas Nugroho',
@@ -378,7 +378,7 @@ export function getEmployeeRoleFromPathname(
         return segment;
     }
 
-    return 'superadmin';
+    return 'admin';
 }
 
 function getShift(date: Date): Shift {
@@ -408,46 +408,6 @@ function getInitials(name: string) {
         .join('');
 }
 
-function readStoredProfile(
-    role: EmployeeRole,
-): Partial<EmployeeProfile> | null {
-    try {
-        const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (!raw) return null;
-
-        const parsed: unknown = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return null;
-
-        const record = parsed as Record<string, unknown>;
-        if (typeof record.role === 'string' && record.role !== role)
-            return null;
-
-        const profile: Partial<EmployeeProfile> = {};
-        if (typeof record.name === 'string' && record.name.trim()) {
-            profile.name = record.name.trim();
-        }
-        if (typeof record.employeeId === 'string' && record.employeeId.trim()) {
-            profile.employeeId = record.employeeId.trim();
-        }
-        if (typeof record.email === 'string' && record.email.trim()) {
-            profile.email = record.email.trim();
-        }
-        if (typeof record.phone === 'string' && record.phone.trim()) {
-            profile.phone = record.phone.trim();
-        }
-        if (typeof record.jobTitle === 'string' && record.jobTitle.trim()) {
-            profile.jobTitle = record.jobTitle.trim();
-        }
-        if (typeof record.avatarUrl === 'string' && record.avatarUrl.trim()) {
-            profile.avatarUrl = record.avatarUrl.trim();
-        }
-
-        return profile;
-    } catch {
-        return null;
-    }
-}
-
 export type EmployeeAppShellProps = {
     children: ReactNode;
     /** Override profile dari halaman/API; default mengikuti role aktif. */
@@ -467,8 +427,14 @@ export function EmployeeAppShell({
     const navItems = NAVIGATION[role];
     const RoleIcon = ROLE_ICONS[role];
 
-    const [storedProfile, setStoredProfile] =
-        useState<Partial<EmployeeProfile> | null>(null);
+    const page = usePage<{
+        employeeProfile?: Partial<EmployeeProfile> & { role?: string };
+    }>();
+    const sharedProfile = page.props.employeeProfile;
+    const storedProfile =
+        sharedProfile && (!sharedProfile.role || sharedProfile.role === role)
+            ? sharedProfile
+            : null;
     const [now, setNow] = useState<Date | null>(null);
     const [notifications, setNotifications] = useState<SystemNotification[]>(
         INITIAL_NOTIFICATIONS,
@@ -498,30 +464,6 @@ export function EmployeeAppShell({
 
         return matches[0]?.href;
     }, [navItems, pathname]);
-
-    useEffect(() => {
-        setStoredProfile(readStoredProfile(role));
-    }, [role]);
-
-    useEffect(() => {
-        const refreshProfile = () => setStoredProfile(readStoredProfile(role));
-        const handleStorage = (event: StorageEvent) => {
-            if (event.key === PROFILE_STORAGE_KEY) refreshProfile();
-        };
-
-        window.addEventListener(
-            'k4petcare:employee-profile-updated',
-            refreshProfile,
-        );
-        window.addEventListener('storage', handleStorage);
-        return () => {
-            window.removeEventListener(
-                'k4petcare:employee-profile-updated',
-                refreshProfile,
-            );
-            window.removeEventListener('storage', handleStorage);
-        };
-    }, [role]);
 
     useEffect(() => {
         const tick = () => setNow(new Date());
@@ -595,7 +537,7 @@ export function EmployeeAppShell({
         return () => window.clearInterval(timer);
     }, []);
 
-    const showShiftInfo = role !== 'superadmin';
+    const showShiftInfo = role !== 'admin';
     const shift = showShiftInfo && now ? getShift(now) : null;
     const clockTime = now
         ? `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
@@ -619,7 +561,6 @@ export function EmployeeAppShell({
 
     const handleLogout = () => {
         window.localStorage.removeItem(IDENTIFIER_STORAGE_KEY);
-        window.localStorage.removeItem(PROFILE_STORAGE_KEY);
         router.push('/employee-portal/login');
     };
 
@@ -751,7 +692,7 @@ export function EmployeeAppShell({
 
     const sidebarContent = (onNavigate?: () => void) => {
         const masterDataMenu =
-            role === 'superadmin' ? (
+            role === 'admin' ? (
                 <div>
                     <button
                         type="button"
@@ -983,7 +924,7 @@ export function EmployeeAppShell({
                                         </span>
                                     </Link>
                                     {item.href ===
-                                    '/employee-portal/superadmin/employees'
+                                    '/employee-portal/admin/employees'
                                         ? masterDataMenu
                                         : null}
                                 </div>

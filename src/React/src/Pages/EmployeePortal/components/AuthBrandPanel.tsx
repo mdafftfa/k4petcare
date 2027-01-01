@@ -45,7 +45,7 @@ const ROLE_ACCESS: RoleAccess[] = [
         accent: 'violet',
     },
     {
-        role: 'Super Admin',
+        role: 'Admin',
         modules: 'Pegawai, shift, inventaris, master data',
         icon: Users,
         accent: 'sky',

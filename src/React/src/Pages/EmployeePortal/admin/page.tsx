@@ -1,3 +1,4 @@
+import type { ApexAxisChartSeries, ApexOptions } from 'apexcharts';
 import {
     Banknote,
     CalendarCheck2,
@@ -7,6 +8,9 @@ import {
     TrendingUp,
     type LucideIcon,
 } from 'lucide-react';
+import { useMemo } from 'react';
+
+import { ApexChart } from '@/components/ApexChart';
 
 import { Badge } from '@/admin-ui/badge';
 import {
@@ -22,7 +26,7 @@ import { EmployeeAppShell } from '../components/EmployeeAppShell';
 
 type MetricAccent = 'emerald' | 'sky' | 'amber' | 'violet';
 
-type SuperAdminMetric = {
+type AdminMetric = {
     label: string;
     value: string;
     note: string;
@@ -100,7 +104,7 @@ const TOP_PRODUCTS: TopProduct[] = [
     },
 ];
 
-const METRICS: SuperAdminMetric[] = [
+const METRICS: AdminMetric[] = [
     {
         label: 'Total Pendapatan Hari Ini',
         value: formatRupiah(8450000),
@@ -156,7 +160,7 @@ const bestSellerUnits = Math.max(
     ...TOP_PRODUCTS.map((product) => product.sold),
 );
 
-function MetricCard({ metric }: { metric: SuperAdminMetric }) {
+function MetricCard({ metric }: { metric: AdminMetric }) {
     const Icon = metric.icon;
 
     return (
@@ -199,132 +203,97 @@ function MetricCard({ metric }: { metric: SuperAdminMetric }) {
 }
 
 function WeeklyReservationChart({ data }: { data: ReservationPoint[] }) {
-    const width = 720;
-    const height = 260;
-    const padding = { top: 16, right: 20, bottom: 34, left: 44 };
-    const plotWidth = width - padding.left - padding.right;
-    const plotHeight = height - padding.top - padding.bottom;
-    const maxValue = 30;
-    const stepX = plotWidth / (data.length - 1);
+    const options = useMemo<ApexOptions>(
+        () => ({
+            chart: {
+                fontFamily: 'inherit',
+                toolbar: { show: false },
+                zoom: { enabled: false },
+                animations: { enabled: true },
+            },
+            colors: ['#10B981', '#CBD5E1'],
+            dataLabels: { enabled: false },
+            legend: { show: false },
+            stroke: {
+                curve: 'smooth',
+                width: [3, 2],
+                dashArray: [0, 6],
+            },
+            fill: {
+                type: ['gradient', 'solid'],
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.28,
+                    opacityTo: 0,
+                    stops: [0, 100],
+                },
+            },
+            markers: {
+                size: [4.5, 0],
+                strokeWidth: [2.5, 0],
+                strokeColors: ['#FFFFFF', '#CBD5E1'],
+                hover: { size: 6 },
+            },
+            grid: {
+                borderColor: '#E2E8F0',
+                strokeDashArray: 4,
+                padding: { top: 8, right: 12, bottom: 0, left: 8 },
+            },
+            xaxis: {
+                categories: data.map((point) => point.day),
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+                labels: {
+                    style: { colors: '#64748B', fontSize: '11px' },
+                },
+            },
+            yaxis: {
+                min: 0,
+                max: 30,
+                tickAmount: 3,
+                labels: {
+                    style: { colors: '#94A3B8', fontSize: '11px' },
+                    formatter: (value) => `${Math.round(value)}`,
+                },
+            },
+            tooltip: {
+                shared: true,
+                intersect: false,
+                y: {
+                    formatter: (value) => `${value} reservasi`,
+                },
+            },
+        }),
+        [data],
+    );
 
-    const x = (index: number) => padding.left + index * stepX;
-    const y = (value: number) =>
-        padding.top + plotHeight - (value / maxValue) * plotHeight;
-    const baseline = padding.top + plotHeight;
-
-    const linePath = (key: 'current' | 'previous') =>
-        data
-            .map(
-                (point, index) =>
-                    `${index === 0 ? 'M' : 'L'}${x(index).toFixed(1)},${y(point[key]).toFixed(1)}`,
-            )
-            .join(' ');
-
-    const areaPath = `${linePath('current')} L${x(data.length - 1).toFixed(1)},${baseline} L${x(0).toFixed(1)},${baseline} Z`;
+    const series = useMemo<ApexAxisChartSeries>(
+        () => [
+            {
+                name: 'Minggu ini',
+                data: data.map((point) => point.current),
+            },
+            {
+                name: 'Minggu lalu',
+                data: data.map((point) => point.previous),
+            },
+        ],
+        [data],
+    );
 
     return (
-        <div className="overflow-x-auto">
-            <div className="min-w-[520px]">
-                <svg
-                    role="img"
-                    aria-label={`Grafik tren reservasi mingguan: ${data
-                        .map(
-                            (point) =>
-                                `${point.day} ${point.current} reservasi`,
-                        )
-                        .join(', ')}.`}
-                    viewBox={`0 0 ${width} ${height}`}
-                    className="h-auto w-full"
-                >
-                    <defs>
-                        <linearGradient
-                            id="reservation-area"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                        >
-                            <stop
-                                offset="0%"
-                                stopColor="#10B981"
-                                stopOpacity="0.24"
-                            />
-                            <stop
-                                offset="100%"
-                                stopColor="#10B981"
-                                stopOpacity="0"
-                            />
-                        </linearGradient>
-                    </defs>
-
-                    {[0, 10, 20, 30].map((tick) => (
-                        <g key={tick}>
-                            <line
-                                x1={padding.left}
-                                x2={width - padding.right}
-                                y1={y(tick)}
-                                y2={y(tick)}
-                                stroke="#E2E8F0"
-                                strokeWidth="1"
-                                strokeDasharray={tick === 0 ? undefined : '4 6'}
-                            />
-                            <text
-                                x={padding.left - 12}
-                                y={y(tick) + 4}
-                                textAnchor="end"
-                                fontSize="11"
-                                fill="#94A3B8"
-                            >
-                                {tick}
-                            </text>
-                        </g>
-                    ))}
-
-                    <path d={areaPath} fill="url(#reservation-area)" />
-
-                    <path
-                        d={linePath('previous')}
-                        fill="none"
-                        stroke="#CBD5E1"
-                        strokeWidth="2"
-                        strokeDasharray="6 6"
-                        strokeLinecap="round"
-                    />
-
-                    <path
-                        d={linePath('current')}
-                        fill="none"
-                        stroke="#10B981"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
-
-                    {data.map((point, index) => (
-                        <g key={point.day}>
-                            <circle
-                                cx={x(index)}
-                                cy={y(point.current)}
-                                r="4.5"
-                                fill="#FFFFFF"
-                                stroke="#10B981"
-                                strokeWidth="2.5"
-                            >
-                                <title>{`${point.day}: ${point.current} reservasi`}</title>
-                            </circle>
-                            <text
-                                x={x(index)}
-                                y={height - 12}
-                                textAnchor="middle"
-                                fontSize="11"
-                                fill="#64748B"
-                            >
-                                {point.day}
-                            </text>
-                        </g>
-                    ))}
-                </svg>
-            </div>
+        <div
+            role="img"
+            aria-label={`Grafik tren reservasi mingguan: ${data
+                .map((point) => `${point.day} ${point.current} reservasi`)
+                .join(', ')}.`}
+        >
+            <ApexChart
+                type="area"
+                height={280}
+                options={options}
+                series={series}
+            />
         </div>
     );
 }
@@ -408,7 +377,7 @@ function TopProductsWidget() {
     );
 }
 
-export default function SuperAdminDashboard() {
+export default function AdminDashboard() {
     return (
         <EmployeeAppShell>
             <div className="space-y-6">
