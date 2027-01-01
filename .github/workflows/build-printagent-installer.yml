@@ -36,3 +36,11 @@ jobs:
         with:
           name: K4PetCare-PrintAgent-Installer-win-x64
           path: src/PrintAgent/Output/Setup-K4PetCare-PrintAgent-win-x64.exe
+
+      - name: Publish GitHub Release
+          if: startsWith(github.ref, 'refs/tags/printagent-v')
+          env:
+            GH_TOKEN: ${{ github.token }}
+          run: |
+            $tag = "${{ github.ref_name }}"
+            gh release create $tag "src/PrintAgent/Output/Setup-K4PetCare-PrintAgent-win-x64.exe" --title "K4PetCare PrintAgent ($tag)" --generate-notes
