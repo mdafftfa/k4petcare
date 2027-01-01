@@ -11,6 +11,8 @@ on:
 jobs:
   build-windows-installer:
     runs-on: windows-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -38,9 +40,9 @@ jobs:
           path: src/PrintAgent/Output/Setup-K4PetCare-PrintAgent-win-x64.exe
 
       - name: Publish GitHub Release
-          if: startsWith(github.ref, 'refs/tags/printagent-v')
-          env:
-            GH_TOKEN: ${{ github.token }}
-          run: |
-            $tag = "${{ github.ref_name }}"
-            gh release create $tag "src/PrintAgent/Output/Setup-K4PetCare-PrintAgent-win-x64.exe" --title "K4PetCare PrintAgent ($tag)" --generate-notes
+        if: startsWith(github.ref, 'refs/tags/printagent-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create $tag "src/PrintAgent/Output/Setup-K4PetCare-PrintAgent-win-x64.exe" --title "K4PetCare PrintAgent ($tag)" --generate-notes
