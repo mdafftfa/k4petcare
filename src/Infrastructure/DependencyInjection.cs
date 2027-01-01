@@ -1,6 +1,10 @@
+using K4PetCare.Application.Abstractions.Email;
 using K4PetCare.Application.Abstractions.Persistence;
+using K4PetCare.Application.Abstractions.Storage;
+using K4PetCare.Infrastructure.Email;
 using K4PetCare.Infrastructure.Persistence;
 using K4PetCare.Infrastructure.Persistence.Repositories;
+using K4PetCare.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +33,12 @@ public static class DependencyInjection
         services.AddScoped<IRekamMedisRepository, RekamMedisRepository>();
         services.AddScoped<IDetailRekamMedisRepository, DetailRekamMedisRepository>();
         services.AddScoped<IDetailTransaksiRepository, DetailTransaksiRepository>();
+
+        services.AddSingleton(R2StorageOptions.FromConfiguration(configuration));
+        services.AddSingleton<IFileStorage, R2FileStorage>();
+
+        services.AddSingleton(SmtpOptions.FromConfiguration(configuration));
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
         return services;
     }

@@ -1,8 +1,11 @@
 using InertiaCore.Extensions;
 using K4PetCare.Application;
 using K4PetCare.Infrastructure;
+using K4PetCare.Infrastructure.Persistence;
+using K4PetCare.Infrastructure.Persistence.Seeders;
 using K4PetCare.Web.Configuration;
 using K4petcare.Middleware;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvFile(builder.Environment.ContentRootPath);
@@ -20,6 +23,7 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
     options.IdleTimeout = TimeSpan.FromMinutes(30);
 });
+builder.Services.AddMemoryCache();
 builder.Services.AddInertia();
 builder.Services.AddViteHelper();
 
@@ -29,6 +33,56 @@ builder.Services.AddAntiforgery(options => options.HeaderName = "X-XSRF-TOKEN");
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 
 var app = builder.Build();
+
+if (args.Any(a => a is "seed" or "--seed" or "--seed-admin"))
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<K4PetCareDbContext>();
+    var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+    await dbContext.Database.MigrateAsync();
+    await DatabaseSeeder.RunAllAsync(dbContext, configuration);
+    return;
+}
+
+if (args.Any(a => a is "test-email" or "--test-email"))
+{
+    var markerIndex = Array.FindIndex(
+        args,
+        a => a is "test-email" or "--test-email");
+    var recipient = markerIndex >= 0 && markerIndex + 1 < args.Length
+        ? args[markerIndex + 1]
+        : null;
+    if (string.IsNullOrWhiteSpace(recipient))
+    {
+        Console.Error.WriteLine(
+            "Gunakan: dotnet run --project src/Web -- test-email alamat@email.com");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    using var scope = app.Services.CreateScope();
+    var sender = scope.ServiceProvider
+        .GetRequiredService<K4PetCare.Application.Abstractions.Email.IEmailSender>();
+    try
+    {
+        await sender.SendAsync(
+            new K4PetCare.Application.Abstractions.Email.EmailMessage(
+                recipient.Trim(),
+                recipient.Trim(),
+                "Tes Koneksi SMTP K4PetCare",
+                "<p>Koneksi SMTP Brevo untuk K4PetCare berhasil.</p>",
+                "Koneksi SMTP Brevo untuk K4PetCare berhasil."));
+        Console.WriteLine($"Email tes berhasil dikirim ke {recipient.Trim()}.");
+    }
+    catch (Exception exception)
+    {
+        Console.Error.WriteLine($"Gagal mengirim email tes: {exception.Message}");
+        Environment.ExitCode = 1;
+    }
+
+    return;
+}
 
 // Match the security headers configured in the Next.js `headers()` option.
 app.Use(async (context, next) =>

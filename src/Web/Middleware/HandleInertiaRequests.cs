@@ -1,4 +1,5 @@
 using InertiaCore;
+using K4PetCare.Web.Services;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace K4petcare.Middleware;
@@ -29,6 +30,8 @@ public class HandleInertiaRequests
             }
             return flash;
         });
+
+        Inertia.Share("employeeProfile", () => EmployeeProfileStore.GetShared(context));
 
         await _next(context);
     }

@@ -29,7 +29,7 @@ internal static class DatabaseConnectionString
         if (string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException(
-                $"Konfigurasi database '{key}' belum diatur. Tambahkan ke src/Web/.env atau environment variable.");
+                $"Konfigurasi database '{key}' belum diatur. Tambahkan ke .env di root project atau environment variable.");
         }
 
         return value;

@@ -25,7 +25,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.DetailRekamMedis", b =>
+            modelBuilder.Entity("Domain.Entities.DetailRekamMedis", b =>
                 {
                     b.Property<int>("IdDetailRekamMedis")
                         .ValueGeneratedOnAdd()
@@ -60,7 +60,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("detail_rekam_medis", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.DetailTransaksi", b =>
+            modelBuilder.Entity("Domain.Entities.DetailTransaksi", b =>
                 {
                     b.Property<int>("IdDetailTransaksi")
                         .ValueGeneratedOnAdd()
@@ -95,7 +95,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("detail_transaksi", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Hewan", b =>
+            modelBuilder.Entity("Domain.Entities.Hewan", b =>
                 {
                     b.Property<int>("IdHewan")
                         .ValueGeneratedOnAdd()
@@ -137,7 +137,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("hewan", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Pegawai", b =>
+            modelBuilder.Entity("Domain.Entities.Pegawai", b =>
                 {
                     b.Property<int>("IdPegawai")
                         .ValueGeneratedOnAdd()
@@ -175,7 +175,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("pegawai", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Pelanggan", b =>
+            modelBuilder.Entity("Domain.Entities.Pelanggan", b =>
                 {
                     b.Property<int>("IdPelanggan")
                         .ValueGeneratedOnAdd()
@@ -213,7 +213,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("pelanggan", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.ProdukLayanan", b =>
+            modelBuilder.Entity("Domain.Entities.ProdukLayanan", b =>
                 {
                     b.Property<int>("IdItem")
                         .ValueGeneratedOnAdd()
@@ -248,7 +248,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("produk_layanan", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.RekamMedis", b =>
+            modelBuilder.Entity("Domain.Entities.RekamMedis", b =>
                 {
                     b.Property<int>("IdRekamMedis")
                         .ValueGeneratedOnAdd()
@@ -285,7 +285,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("rekam_medis", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Reservasi", b =>
+            modelBuilder.Entity("Domain.Entities.Reservasi", b =>
                 {
                     b.Property<int>("IdReservasi")
                         .ValueGeneratedOnAdd()
@@ -327,7 +327,7 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("reservasi", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Transaksi", b =>
+            modelBuilder.Entity("Domain.Entities.Transaksi", b =>
                 {
                     b.Property<int>("IdTransaksi")
                         .ValueGeneratedOnAdd()
@@ -362,15 +362,15 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.ToTable("transaksi", (string)null);
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.DetailRekamMedis", b =>
+            modelBuilder.Entity("Domain.Entities.DetailRekamMedis", b =>
                 {
-                    b.HasOne("K4PetCare.Domain.Entities.ProdukLayanan", "ProdukLayanan")
+                    b.HasOne("Domain.Entities.ProdukLayanan", "ProdukLayanan")
                         .WithMany("DetailRekamMedis")
                         .HasForeignKey("IdItem")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("K4PetCare.Domain.Entities.RekamMedis", "RekamMedis")
+                    b.HasOne("Domain.Entities.RekamMedis", "RekamMedis")
                         .WithMany("DetailRekamMedis")
                         .HasForeignKey("IdRekamMedis")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -381,15 +381,15 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.Navigation("RekamMedis");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.DetailTransaksi", b =>
+            modelBuilder.Entity("Domain.Entities.DetailTransaksi", b =>
                 {
-                    b.HasOne("K4PetCare.Domain.Entities.ProdukLayanan", "ProdukLayanan")
+                    b.HasOne("Domain.Entities.ProdukLayanan", "ProdukLayanan")
                         .WithMany("DetailTransaksi")
                         .HasForeignKey("IdItem")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("K4PetCare.Domain.Entities.Transaksi", "Transaksi")
+                    b.HasOne("Domain.Entities.Transaksi", "Transaksi")
                         .WithMany("DetailTransaksi")
                         .HasForeignKey("IdTransaksi")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -400,9 +400,9 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.Navigation("Transaksi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Hewan", b =>
+            modelBuilder.Entity("Domain.Entities.Hewan", b =>
                 {
-                    b.HasOne("K4PetCare.Domain.Entities.Pelanggan", "Pelanggan")
+                    b.HasOne("Domain.Entities.Pelanggan", "Pelanggan")
                         .WithMany("Hewan")
                         .HasForeignKey("IdPelanggan")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -411,21 +411,21 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.Navigation("Pelanggan");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.RekamMedis", b =>
+            modelBuilder.Entity("Domain.Entities.RekamMedis", b =>
                 {
-                    b.HasOne("K4PetCare.Domain.Entities.Hewan", "Hewan")
+                    b.HasOne("Domain.Entities.Hewan", "Hewan")
                         .WithMany("RekamMedis")
                         .HasForeignKey("IdHewan")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("K4PetCare.Domain.Entities.Pegawai", "Pegawai")
+                    b.HasOne("Domain.Entities.Pegawai", "Pegawai")
                         .WithMany("RekamMedis")
                         .HasForeignKey("IdPegawai")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("K4PetCare.Domain.Entities.Reservasi", "Reservasi")
+                    b.HasOne("Domain.Entities.Reservasi", "Reservasi")
                         .WithMany("RekamMedis")
                         .HasForeignKey("IdReservasi")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -438,15 +438,15 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.Navigation("Reservasi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Reservasi", b =>
+            modelBuilder.Entity("Domain.Entities.Reservasi", b =>
                 {
-                    b.HasOne("K4PetCare.Domain.Entities.Hewan", "Hewan")
+                    b.HasOne("Domain.Entities.Hewan", "Hewan")
                         .WithMany("Reservasi")
                         .HasForeignKey("IdHewan")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("K4PetCare.Domain.Entities.Pelanggan", "Pelanggan")
+                    b.HasOne("Domain.Entities.Pelanggan", "Pelanggan")
                         .WithMany("Reservasi")
                         .HasForeignKey("IdPelanggan")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -457,15 +457,15 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.Navigation("Pelanggan");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Transaksi", b =>
+            modelBuilder.Entity("Domain.Entities.Transaksi", b =>
                 {
-                    b.HasOne("K4PetCare.Domain.Entities.Pegawai", "Pegawai")
+                    b.HasOne("Domain.Entities.Pegawai", "Pegawai")
                         .WithMany("Transaksi")
                         .HasForeignKey("IdPegawai")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("K4PetCare.Domain.Entities.Reservasi", "Reservasi")
+                    b.HasOne("Domain.Entities.Reservasi", "Reservasi")
                         .WithMany("Transaksi")
                         .HasForeignKey("IdReservasi")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -476,47 +476,47 @@ namespace K4PetCare.Infrastructure.Persistence.Migrations
                     b.Navigation("Reservasi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Hewan", b =>
+            modelBuilder.Entity("Domain.Entities.Hewan", b =>
                 {
                     b.Navigation("RekamMedis");
 
                     b.Navigation("Reservasi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Pegawai", b =>
+            modelBuilder.Entity("Domain.Entities.Pegawai", b =>
                 {
                     b.Navigation("RekamMedis");
 
                     b.Navigation("Transaksi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Pelanggan", b =>
+            modelBuilder.Entity("Domain.Entities.Pelanggan", b =>
                 {
                     b.Navigation("Hewan");
 
                     b.Navigation("Reservasi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.ProdukLayanan", b =>
+            modelBuilder.Entity("Domain.Entities.ProdukLayanan", b =>
                 {
                     b.Navigation("DetailRekamMedis");
 
                     b.Navigation("DetailTransaksi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.RekamMedis", b =>
+            modelBuilder.Entity("Domain.Entities.RekamMedis", b =>
                 {
                     b.Navigation("DetailRekamMedis");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Reservasi", b =>
+            modelBuilder.Entity("Domain.Entities.Reservasi", b =>
                 {
                     b.Navigation("RekamMedis");
 
                     b.Navigation("Transaksi");
                 });
 
-            modelBuilder.Entity("K4PetCare.Domain.Entities.Transaksi", b =>
+            modelBuilder.Entity("Domain.Entities.Transaksi", b =>
                 {
                     b.Navigation("DetailTransaksi");
                 });

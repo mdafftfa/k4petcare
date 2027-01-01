@@ -56,9 +56,10 @@ public static class EnvFileConfiguration
     {
         var candidates = new[]
         {
+            Path.GetFullPath(Path.Combine(contentRootPath, "..", "..", ".env")),
+            Path.Combine(Directory.GetCurrentDirectory(), ".env"),
             Path.Combine(contentRootPath, ".env"),
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../.env")),
-            Path.Combine(Directory.GetCurrentDirectory(), ".env"),
             Path.Combine(Directory.GetCurrentDirectory(), "src", "Web", ".env"),
         };
 
