@@ -1,0 +1,35 @@
+name: Build PrintAgent Windows Installer
+
+on:
+  push:
+    tags:
+      - 'printagent-v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish PrintAgent (win-x64)
+        run: dotnet publish src/PrintAgent/PrintAgent.csproj -c Release -r win-x64 --self-contained true -p:SkipCrossPublish=true
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Compile Inno Setup script
+        run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" src/PrintAgent/installer/PrintAgent.iss'
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: K4PetCare-PrintAgent-Installer-win-x64
+          path: src/PrintAgent/installer/Output/Setup-K4PetCare-PrintAgent-win-x64.exe
