@@ -2,6 +2,8 @@ name: Build PrintAgent Windows Installer
 
 on:
   push:
+    branches:
+      - master
     tags:
       - 'printagent-v*'
   workflow_dispatch:

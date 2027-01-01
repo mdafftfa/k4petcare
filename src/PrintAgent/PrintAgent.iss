@@ -25,8 +25,8 @@ Filename: "{sys}\sc.exe"; Parameters: "failure K4PetCarePrintAgent reset= 86400 
 Filename: "{sys}\sc.exe"; Parameters: "start K4PetCarePrintAgent"; Flags: runhidden waituntilterminated
 
 [UninstallRun]
-Filename: "{sys}\sc.exe"; Parameters: "stop K4PetcarePrintAgent"; Flags: runhidden waituntilterminated
-Filename: "{sys}\sc.exe"; Parameters: "delete K4PetcarePrintAgent"; Flags: runhidden waituntilterminated
+Filename: "{sys}\sc.exe"; Parameters: "stop K4PetCarePrintAgent"; Flags: runhidden waituntilterminated
+Filename: "{sys}\sc.exe"; Parameters: "delete K4PetCarePrintAgent"; Flags: runhidden waituntilterminated
 
 [Code]
 function ServiceExists: Boolean;
