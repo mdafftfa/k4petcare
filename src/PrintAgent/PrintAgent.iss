@@ -12,7 +12,7 @@ PrivilegesRequired=admin
 UninstallDisplayIcon={app}\PrintAgent.exe
 
 [Files]
-Source: "..\bin\Release\net10.0\win-x64\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "bin\Release\net10.0\win-x64\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Run]
 Filename: "{sys}\sc.exe"; Parameters: "stop K4PetCarePrintAgent"; Flags: runhidden; Check: ServiceExists

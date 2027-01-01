@@ -28,10 +28,11 @@ jobs:
         run: choco install innosetup -y
 
       - name: Compile Inno Setup script
-        run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" src/PrintAgent/installer/PrintAgent.iss'
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "src/PrintAgent/PrintAgent.iss"'
 
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
         with:
           name: K4PetCare-PrintAgent-Installer-win-x64
-          path: src/PrintAgent/installer/Output/Setup-K4PetCare-PrintAgent-win-x64.exe
+          path: src/PrintAgent/Output/Setup-K4PetCare-PrintAgent-win-x64.exe
